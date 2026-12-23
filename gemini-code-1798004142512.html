@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Раунд 2: D&D Лутинг-квест Никиты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #071311;
+      --bg-mid: #0e2420;
+      --card-bg: rgba(13, 30, 27, 0.9);
+      --card-border: rgba(212, 175, 55, 0.55);
+      --gold: #e6c25b;
+      --gold-bright: #ffe48f;
+      --gold-dim: #9e7e28;
+      --emerald-glow: #10b981;
+      --cyber-cyan: #22d3ee;
+      --danger: #f43f5e;
+      --text-main: #f4f7f5;
+      --text-muted: #9eb3ae;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 22% 16%, rgba(244, 63, 94, 0.14), transparent 44%),
+        radial-gradient(circle at 82% 24%, rgba(230, 194, 91, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 0%, #163b33 0%, #091815 50%, #040b0a 100%);
+      color: var(--text-main);
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.48;
+    }
+
+    /* Праздничное сияние поверх градиента */
+    .festive-glow {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 28% 35%, rgba(255, 192, 203, 0.08), transparent 36%),
+        radial-gradient(circle at 75% 65%, rgba(16, 185, 129, 0.09), transparent 42%),
+        radial-gradient(circle at 52% 18%, rgba(255, 228, 143, 0.1), transparent 38%);
+      animation: glowPulse 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% { transform: scale(1) translateY(0); opacity: 0.72; }
+      100% { transform: scale(1.06) translateY(-12px); opacity: 1; }
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Закреплённая верхняя панель багажа */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: rgba(6, 16, 14, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(230, 194, 91, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, rgba(230,194,91,0.2), rgba(16,185,129,0.18));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(230, 194, 91, 0.25);
+    }
+
+    .brand-text {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #271f09, #152b26);
+      color: var(--gold-bright);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(230, 194, 91, 0.2);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .bag-btn:active {
+      transform: scale(0.95);
+    }
+
+    .bag-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #0b1916;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    /* Основной контейнер */
+    .app-container {
+      position: relative;
+      z-index: 10;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(74px + var(--safe-top)) 14px calc(36px + var(--safe-bottom));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Прогресс-бар */
+    .progress-wrap {
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .progress-wrap.visible {
+      display: block;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(230, 194, 91, 0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald-glow), var(--gold), var(--cyber-cyan));
+      transition: width 0.35s ease;
+    }
+
+    /* Золотая D&D карточка */
+    .dnd-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px 16px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        inset 0 0 24px rgba(16, 185, 129, 0.08),
+        0 0 24px rgba(230, 194, 91, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: cardIn 0.35s ease;
+    }
+
+    .dnd-card::before,
+    .dnd-card::after {
+      content: "✦";
+      position: absolute;
+      color: var(--gold);
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    .dnd-card::before { top: 8px; left: 10px; }
+    .dnd-card::after { top: 8px; right: 10px; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #a5f3fc;
+      margin-bottom: 10px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+
+    .card-title {
+      font-size: 20px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 12px rgba(230, 194, 91, 0.25);
+    }
+
+    .card-subtitle {
+      font-size: 13.5px;
+      color: #d6e4e0;
+      margin-bottom: 14px;
+    }
+
+    /* Профили персонажей */
+    .hero-duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .char-mini {
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(230, 194, 91, 0.28);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .char-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .char-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    /* Поля ввода */
+    .input-field, .textarea-field {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(230, 194, 91, 0.45);
+      background: rgba(5, 14, 12, 0.9);
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .textarea-field {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(230, 194, 91, 0.2);
+    }
+
+    /* Кнопки */
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d26c 0%, #c89d2e 100%);
+      color: #0b1613;
+      box-shadow: 0 6px 20px rgba(230, 194, 91, 0.3);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f43f5e 0%, #9f1239 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 194, 91, 0.35);
+      color: var(--gold-bright);
+    }
+
+    .btn-choice {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(230, 194, 91, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .btn-choice:hover {
+      border-color: var(--gold);
+      background: rgba(230, 194, 91, 0.12);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Вопрос / загадка */
+    .riddle-box {
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), rgba(6, 18, 16, 0.8));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: #f0fdf4;
+      text-align: center;
+      margin: 10px 0 14px;
+    }
+
+    .emoji-rebus {
+      font-size: 32px;
+      letter-spacing: 6px;
+      padding: 18px 10px;
+    }
+
+    .boss-quote {
+      padding: 11px 12px;
+      border-left: 3px solid var(--cyber-cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border-radius: 0 10px 10px 0;
+      font-size: 12.5px;
+      color: #cffafe;
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+
+    /* Сундук с лутом */
+    .chest-box {
+      margin-top: 10px;
+      padding: 18px 14px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 0%, rgba(230, 194, 91, 0.22), rgba(10, 25, 22, 0.95));
+      border: 1.5px solid var(--gold);
+      text-align: center;
+    }
+
+    .chest-icon {
+      font-size: 46px;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 0 12px rgba(230, 194, 91, 0.45));
+    }
+
+    .loot-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 6px 0 4px;
+    }
+
+    .loot-tag {
+      font-size: 11px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    /* Мультивыбор бонусного сундука */
+    .bonus-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(230, 194, 91, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      font-size: 13.5px;
+    }
+
+    .bonus-item.selected {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald-glow);
+    }
+
+    .bonus-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    /* Центральный модальный попап реакций и подсказок Эльфа (z-index: 9999) */
+    .elf-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(2, 9, 8, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .elf-popup-backdrop.show {
+      display: flex;
+      animation: popupFadeIn 0.2s ease;
+    }
+
+    @keyframes popupFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .elf-popup-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, #163b33 0%, #0b1e1a 55%, #071412 100%);
+      border: 2px solid var(--gold-bright);
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        0 0 34px rgba(230, 194, 91, 0.35),
+        inset 0 0 22px rgba(255, 228, 143, 0.12);
+      animation: popupScaleIn 0.26s cubic-bezier(.22, 1.18, .36, 1);
+    }
+
+    @keyframes popupScaleIn {
+      from { opacity: 0; transform: scale(0.86) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .elf-popup-avatar {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 2.5px solid var(--gold-bright);
+      background: radial-gradient(circle, #2a5c52, #0f2420);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(230, 194, 91, 0.4);
+      overflow: hidden;
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .elf-popup-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+    }
+
+    .elf-popup-text {
+      font-size: 17.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #ffffff;
+      margin-bottom: 18px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .elf-popup-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Карточка с SVG */
+    .art-frame {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(230, 194, 91, 0.45);
+      background: #0d0f10;
+      margin: 10px 0 12px;
+    }
+
+    /* Модальное окно Багажа */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(2, 8, 7, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #0b1c18;
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+      animation: cardIn 0.25s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(230, 194, 91, 0.25);
+    }
+
+    .loot-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .loot-list li {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(230, 194, 91, 0.25);
+      font-size: 13px;
+    }
+
+    .loot-list.dropped li {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    /* Финальная светящаяся радиограмма */
+    .radiogram {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(230, 194, 91, 0.16), rgba(16, 185, 129, 0.14));
+      border: 1.5px solid var(--gold-bright);
+      box-shadow: 0 0 26px rgba(230, 194, 91, 0.32), inset 0 0 18px rgba(230, 194, 91, 0.14);
+      font-size: 14px;
+      line-height: 1.55;
+      color: #fffbeb;
+      text-align: center;
+    }
+
+    .small-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* ===== РАУНД 5: НОВОГОДНИЙ КРАН-ХВАТАЙКА ===== */
+    .claw-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(230, 194, 91, 0.35);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .claw-tokens {
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .claw-cabinet {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, rgba(7, 19, 17, 0.85) 68%, rgba(230, 194, 91, 0.16) 100%);
+      border: 2.5px solid var(--gold);
+      box-shadow:
+        inset 0 0 28px rgba(16, 185, 129, 0.25),
+        inset 0 0 10px rgba(255, 255, 255, 0.15),
+        0 10px 24px rgba(0, 0, 0, 0.6);
+      margin-bottom: 12px;
+      user-select: none;
+    }
+
+    .claw-cabinet::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(115deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 32%, transparent 33%, transparent 100%);
+      z-index: 6;
+    }
+
+    .claw-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 12px;
+      background: linear-gradient(180deg, #ffe48f, #9e7e28);
+      border-bottom: 1px solid #4d3b0b;
+      z-index: 4;
+    }
+
+    .claw-assembly {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 44px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+      transition: left 0.12s linear;
+    }
+
+    .claw-carriage {
+      width: 30px;
+      height: 14px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #e2e8f0, #64748b);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .claw-cable {
+      width: 4px;
+      height: 28px;
+      background: repeating-linear-gradient(180deg, #e2e8f0 0 4px, #64748b 4px 8px);
+      transition: height 0.55s ease-in-out;
+    }
+
+    .claw-head {
+      position: relative;
+      width: 42px;
+      height: 30px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .claw-hub {
+      width: 14px;
+      height: 10px;
+      border-radius: 4px;
+      background: var(--gold-bright);
+      border: 1.5px solid #7c5f14;
+      z-index: 2;
+    }
+
+    .claw-arm {
+      position: absolute;
+      top: 5px;
+      width: 16px;
+      height: 22px;
+      border: 3px solid #cbd5e1;
+      border-top: none;
+      transition: transform 0.25s ease;
+    }
+
+    .claw-arm.left {
+      left: 4px;
+      border-right: none;
+      border-radius: 0 0 0 12px;
+      transform-origin: top right;
+      transform: rotate(18deg);
+    }
+
+    .claw-arm.right {
+      right: 4px;
+      border-left: none;
+      border-radius: 0 0 12px 0;
+      transform-origin: top left;
+      transform: rotate(-18deg);
+    }
+
+    .claw-assembly.closed .claw-arm.left { transform: rotate(-8deg); }
+    .claw-assembly.closed .claw-arm.right { transform: rotate(8deg); }
+
+    .claw-grabbed-item {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65));
+      transition: top 0.4s ease, opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .claw-grabbed-item.dropping {
+      top: 220px;
+      opacity: 0;
+    }
+
+    .claw-floor {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 92px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(4, 15, 13, 0.92));
+      border-top: 1px solid rgba(230, 194, 91, 0.3);
+      z-index: 2;
+    }
+
+    .claw-prize {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      transform: translate(-50%, 0);
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.32), rgba(230, 194, 91, 0.25) 55%, rgba(16, 185, 129, 0.35) 100%);
+      border: 1.5px solid rgba(255, 228, 143, 0.75);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 -4px 8px rgba(0,0,0,0.28);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 3;
+    }
+
+    .claw-prize.caught {
+      opacity: 0;
+      transform: translate(-50%, 10px) scale(0.5);
+      pointer-events: none;
+    }
+
+    .claw-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .claw-btn-move {
+      padding: 13px 8px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 13px;
+      border: 1.5px solid var(--gold);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-bright);
+      cursor: pointer;
+    }
+
+    .claw-btn-move:active {
+      transform: scale(0.95);
+      background: rgba(230, 194, 91, 0.2);
+    }
+
+    .claw-btn-grab {
+      padding: 13px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* Мини-испытание: тапать сердечки */
+    .heart-arena {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px dashed rgba(244, 63, 94, 0.55);
+      margin: 12px 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart-tap-btn {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: radial-gradient(circle, rgba(244, 63, 94, 0.45), rgba(159, 18, 57, 0.75));
+      font-size: 28px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.55);
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease;
+    }
+
+    .heart-tap-btn:active {
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    /* ===== РАУНД 6: ОГРАБЛЕНИЕ РЕЗИДЕНЦИИ ДЕДА МОРОЗА ===== */
+    .heist-scene {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .guard-card {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(230, 194, 91, 0.32);
+      text-align: center;
+    }
+
+    .stealth-meter-wrap {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--gold);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .stealth-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 38%;
+      width: 24%;
+      background: rgba(16, 185, 129, 0.42);
+      border-left: 1.5px solid #34d399;
+      border-right: 1.5px solid #34d399;
+    }
+
+    .stealth-cursor {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 10px;
+      border-radius: 999px;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px var(--gold-bright);
+      left: 0%;
+    }
+
+    .conveyor-strip {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(230, 194, 91, 0.4);
+      margin-bottom: 12px;
+      font-size: 22px;
+    }
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .vault-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(230, 194, 91, 0.45);
+      background: linear-gradient(135deg, rgba(230, 194, 91, 0.12), rgba(7, 19, 17, 0.92));
+    }
+
+    .vault-card.emerald {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(7, 19, 17, 0.92));
+    }
+
+    .vault-card.secret {
+      border-color: rgba(244, 63, 94, 0.65);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.16), rgba(7, 19, 17, 0.92));
+    }
+
+    .vault-card.opened {
+      opacity: 0.65;
+    }
+
+    .tool-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tool-btn {
+      padding: 9px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(230, 194, 91, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--gold-bright);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ===== РАУНД 7: СИМУЛЯТОР НОВОГОДНЕГО АЛХИМИКА ===== */
+    .alchemy-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 12px 14px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(16, 185, 129, 0.22), transparent 58%),
+        linear-gradient(180deg, rgba(8, 22, 19, 0.9), rgba(14, 34, 29, 0.92));
+      border: 1.5px solid rgba(230, 194, 91, 0.48);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .cauldron-wrap {
+      position: relative;
+      width: 146px;
+      height: 118px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .cauldron-glow {
+      position: absolute;
+      bottom: 8px;
+      width: 128px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.55), transparent 72%);
+      filter: blur(8px);
+      animation: cauldronGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    .cauldron-wrap.brewing .cauldron-glow {
+      background: radial-gradient(circle, rgba(255, 228, 143, 0.85), rgba(16, 185, 129, 0.5) 55%, transparent 78%);
+      animation-duration: 0.45s;
+    }
+
+    @keyframes cauldronGlow {
+      from { transform: scale(0.95); opacity: 0.65; }
+      to { transform: scale(1.12); opacity: 1; }
+    }
+
+    .cauldron-body {
+      position: relative;
+      width: 112px;
+      height: 76px;
+      border-radius: 22px 22px 46px 46px;
+      background: radial-gradient(circle at 30% 30%, #3a4f4b, #111b19 65%, #070d0c 100%);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.72), inset 0 -10px 18px rgba(0,0,0,0.65);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cauldron-rim {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #6ee7b7, #10b981 55%, #047857 100%);
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+    }
+
+    .cauldron-wrap.brewing .cauldron-rim {
+      background: linear-gradient(180deg, #ffe48f, #f43f5e 55%, #10b981 100%);
+      box-shadow: 0 0 26px rgba(255, 228, 143, 0.85);
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: 66px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(110, 231, 183, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      animation: floatBubble 2.2s ease-in infinite;
+      z-index: 3;
+    }
+
+    .bubble:nth-child(2) { left: 42px; width: 12px; height: 12px; animation-delay: 0.4s; }
+    .bubble:nth-child(3) { left: 68px; width: 8px; height: 8px; animation-delay: 0.9s; }
+    .bubble:nth-child(4) { left: 92px; width: 11px; height: 11px; animation-delay: 1.4s; }
+
+    .cauldron-wrap.brewing .bubble {
+      animation-duration: 0.75s;
+      background: rgba(255, 228, 143, 0.9);
+    }
+
+    @keyframes floatBubble {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(-48px) scale(1.25); opacity: 0; }
+    }
+
+    .cauldron-slots {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      z-index: 2;
+    }
+
+    .cauldron-slot {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(230, 194, 91, 0.45);
+      background: rgba(0, 0, 0, 0.38);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      color: var(--gold);
+    }
+
+    .cauldron-slot.filled {
+      border-style: solid;
+      border-color: var(--emerald-glow);
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .flask-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .flask-card {
+      padding: 10px 9px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(230, 194, 91, 0.38);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .flask-card:active {
+      transform: scale(0.96);
+    }
+
+    .flask-card.selected {
+      border-color: var(--emerald-glow);
+      background: rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .flask-card.locked {
+      border-style: dashed;
+      border-color: rgba(244, 63, 94, 0.55);
+      background: rgba(244, 63, 94, 0.09);
+      color: #ffe4e6;
+    }
+
+    .flask-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Мини-игра «Найди пару» для 1-й колбы */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .memory-tile {
+      height: 58px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(230, 194, 91, 0.5);
+      background: linear-gradient(135deg, #163b33, #0b1e1a);
+      color: var(--gold-bright);
+      font-size: 24px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .memory-tile.flipped,
+    .memory-tile.matched {
+      background: linear-gradient(135deg, rgba(230, 194, 91, 0.25), rgba(16, 185, 129, 0.25));
+      border-color: var(--emerald-glow);
+    }
+
+    /* Мини-игра «Поймать 10 падающих снежинок/сердечек» для 2-й колбы */
+    .catch-arena {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1.5px dashed rgba(34, 211, 238, 0.55);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .falling-target {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-bright);
+      background: rgba(16, 185, 129, 0.28);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px rgba(255, 228, 143, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="festive-glow" aria-hidden="true"></div>
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Закреплённая верхняя панель багажа -->
+  <header class="top-bar">
+    <div class="brand-mini">
+      <div class="brand-badge">🎲</div>
+      <div class="brand-text">D&amp;D: Северный Полюс</div>
+    </div>
+    <button type="button" class="bag-btn" id="openBagBtn">
+      <span>🎒 Багаж Никиты (Лут):</span>
+      <span class="bag-count" id="bagCount">0 шт.</span>
+    </button>
+  </header>
+
+  <main class="app-container">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="progressLabel">Раунд</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div id="gameRoot"></div>
+  </main>
+
+  <!-- Центральный модальный попап реакций и подсказок Эльфа -->
+  <div class="elf-popup-backdrop" id="elfPopup" role="dialog" aria-modal="true" aria-labelledby="elfPopupTitle">
+    <div class="elf-popup-card">
+      <div class="elf-popup-avatar" id="elfPopupAvatar" aria-hidden="true"></div>
+      <div class="elf-popup-title" id="elfPopupTitle">Главный Эльф</div>
+      <div class="elf-popup-text" id="elfPopupText"></div>
+      <div class="elf-popup-actions" id="elfPopupActions">
+        <button type="button" class="btn btn-gold" id="elfPopupBtn">Понял 😄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно Багажа -->
+  <div class="modal-backdrop" id="bagModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>🎒 Багаж Никиты</h3>
+        <button type="button" class="btn-ghost" style="padding:6px 10px;border-radius:8px;width:auto;" id="closeBagBtn">Закрыть</button>
+      </div>
+      <div id="bagModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************
+     * ТЕХНИЧЕСКАЯ ОСНОВА: WEB3FORMS
+     * Вставьте ваш настоящий рабочий ключ Web3Forms ниже:
+     *************************************************************/
+    const WEB3FORMS_ACCESS_KEY = 'ВСТАВЬ_СЮДА_СВОЙ_КЛЮЧ';
+    const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+
+    const ELF_AVATAR_SVG = `
+      <svg viewBox="0 0 64 64" width="70" height="70">
+        <circle cx="32" cy="32" r="32" fill="#173832"/>
+        <path d="M16 28 C16 14 48 14 48 28 L51 54 L13 54 Z" fill="#b8986a"/>
+        <path d="M17 30 L7 25 L16 36 Z" fill="#fde2cc"/>
+        <path d="M47 30 L57 25 L48 36 Z" fill="#fde2cc"/>
+        <ellipse cx="32" cy="31" rx="13" ry="15" fill="#fde2cc"/>
+        <path d="M19 25 Q32 14 45 25 Q37 21 32 24 Q26 20 19 25 Z" fill="#c7a778"/>
+        <circle cx="27" cy="31" r="2.2" fill="#2b82d9"/>
+        <circle cx="37" cy="31" r="2.2" fill="#2b82d9"/>
+        <circle cx="27.7" cy="30.3" r="0.7" fill="#fff"/>
+        <circle cx="37.7" cy="30.3" r="0.7" fill="#fff"/>
+        <path d="M27 38 Q32 42 37 38" stroke="#c96b6b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M14 58 Q18 45 32 45 Q46 45 50 58 Z" fill="#f8fafc"/>
+        <line x1="27" y1="45" x2="32" y2="51" stroke="#cbd5e1" stroke-width="1"/>
+        <line x1="37" y1="45" x2="32" y2="51" stroke="#cbd5e1" stroke-width="1"/>
+        <circle cx="32" cy="52" r="2.5" fill="#e2e8f0"/>
+      </svg>
+    `;
+
+    /*************************************************************
+     * СИСТЕМА ЖИВЫХ РЕАКЦИЙ И ПОДКОЛОВ ОТ ЭЛЬФА (ЦЕНТРАЛЬНЫЙ ПОПАП)
+     *************************************************************/
+    const ELF_CORRECT_PHRASES = [
+      'Молодец, всё правильно! Сейчас расцелую за такие правильные ответы 💋✨',
+      'Ох, какой сладкий мальчик, просто сладость! Покажи эльфу, как ты ещё умеешь 😉',
+      'Какой молодец, пусечка! Может, тебе за это пушистые наручники подарить... или лучше откроем сундук с призом? 😈',
+      'Чистая имба! Ты сегодня всех могнул своим интеллектом, бусечка ❤️',
+      'Ну чисто стиль, это ты меня так впечатляешь? Я уже в предвкушении! 🥰',
+      'Умничка моя, горжусь! Лови заслуженный лут 🎁',
+      'Оу мау... а я не знала что ты так можешь, держи подарок 🎁',
+      'А чего ты такой крутой сегодня 😍'
+    ];
+
+    const ELF_WRONG_PHRASES = [
+      'Кто у нас тут шалит?! 🤨 Попробуй ещё раз, хитрюга!',
+      'Мы сегодня на дерзком, да? 😂 Не-а, мимо, соберись!',
+      'Ох, неправильно! Думаю, за такие ошибки пора подарить тебе наручники и плётку для перевоспитания 😈😂 Жми ещё раз!',
+      'Синяя птица смотрит на тебя и говорит: «Вряд-ли». Давай вторую попытку! 🐦',
+      'Етить колотить, пусечка, вдох-выдох! Подумай получше 😉',
+      'Ай-ай-ай, осуждаю такой ответ! 😂 Давай ещё разок, я обещаю сильно не мучить!'
+    ];
+
+    const ELF_TRASH_PHRASES = [
+      'Выкидываем в мусорку! 🗑',
+      'Прощаемся с этим навсегда 👋',
+      'А как оно вообще сюда попало?! 🤔',
+      'Забудем про это, сделаем вид, что этого не было 🙈',
+      'Подмигни, если ты на самом деле это хочешь 😉',
+      'Подумай хорошо... подумай ещё раз! 🤨'
+    ];
+
+    let phraseIdx = { correct: 0, wrong: 0, trash: 0 };
+    let elfPopupCallback = null;
+
+    function getElfPhrase(type) {
+      const list = type === 'correct' ? ELF_CORRECT_PHRASES : type === 'wrong' ? ELF_WRONG_PHRASES : ELF_TRASH_PHRASES;
+      const i = phraseIdx[type] % list.length;
+      phraseIdx[type] += 1;
+      return list[i];
+    }
+
+    function showElfPopup(message, options = {}) {
+      const backdrop = document.getElementById('elfPopup');
+      const avatarEl = document.getElementById('elfPopupAvatar');
+      const titleEl = document.getElementById('elfPopupTitle');
+      const textEl = document.getElementById('elfPopupText');
+      const btnEl = document.getElementById('elfPopupBtn');
+
+      avatarEl.innerHTML = options.emojiAvatar || ELF_AVATAR_SVG;
+      titleEl.textContent = options.title || 'Главный Эльф';
+      textEl.textContent = message;
+      btnEl.textContent = options.buttonText || 'Понял 😄';
+      elfPopupCallback = typeof options.onClose === 'function' ? options.onClose : null;
+
+      backdrop.classList.add('show');
+    }
+
+    function closeElfPopup() {
+      const backdrop = document.getElementById('elfPopup');
+      backdrop.classList.remove('show');
+      const cb = elfPopupCallback;
+      elfPopupCallback = null;
+      if (cb) cb();
+    }
+
+    document.getElementById('elfPopupBtn').addEventListener('click', closeElfPopup);
+    document.getElementById('elfPopup').addEventListener('click', (e) => {
+      if (e.target.id === 'elfPopup') closeElfPopup();
+    });
+
+    /*************************************************************
+     * ДАННЫЕ КВЕСТА
+     *************************************************************/
+    const ROUND_1_RIDDLES = [
+      {
+        q: 'Чтобы спереди погладить, нужно сзади полизать',
+        options: ['Почтовая марка', 'Кошачий носик', 'Крышка от йогурта'],
+        answer: 'Почтовая марка',
+        hint: 'Её клеят на конверт, чтобы отправить письмо 💌',
+        loot: 'Стильная кожаная сумка через плечо / мессенджер (чтобы носить всё нужное и мелочи своей любимки ❤️)'
+      },
+      {
+        q: 'Сверху черно, внутри красно, как засунешь — так прекрасно',
+        options: ['Галоши', 'Спортивная сумка', 'Твоя бывшая идея'],
+        answer: 'Галоши',
+        hint: 'Не думай о пошлостях, студент! Это носят на ногах в слякоть 😂',
+        loot: 'Классические наручные часы или стильный мужской браслет/ремень'
+      },
+      {
+        q: 'То холодный — то горячий, то висячий — то стоячий',
+        options: ['Душ', 'Фен', 'Фонарик в машине'],
+        answer: 'Душ',
+        hint: 'Включаешь его утром, чтобы проснуться и быть свежим 🚿',
+        loot: 'Топовый мужской парфюм (свежий древесный или с характером, чтобы мокнуть всех вокруг)'
+      },
+      {
+        q: 'Ты помни его немножко — станет твёрдым, как картошка',
+        options: ['Снежок', 'Пластилин', 'Антистресс-мячик'],
+        answer: 'Снежок',
+        hint: 'Зимой из этого можно устроить дуэль во дворе ❄️',
+        loot: 'Модный чехол для наушников AirPods / iPhone + кожаный картхолдер'
+      },
+      {
+        q: 'Туда — сюда — обратно, тебе и мне приятно',
+        options: ['Качели', 'Маятник', 'Дворники в авто'],
+        answer: 'Качели',
+        hint: 'Есть почти в каждом дворе — и можно качаться до неба! 🌙',
+        loot: 'Уютный оверсайз худи / свитшот (чистый чилл и стиль)'
+      }
+    ];
+
+    const ROUND_2_BLITZ = [
+      'Когда девушка не умеет готовить',
+      'Дарить цветы только по праздникам',
+      'Спать под разными одеялами',
+      'Устраивать молчаливый игнор после ссоры',
+      'Забирать еду из чужой тарелки «просто попробовать» и съедать половину',
+      'Заснуть на фильме, который сам же и выбрал',
+      'Ставить будильник на 23:50 только ради огонька 🔥'
+    ];
+
+    const ROUND_2_BONUS = [
+      'Легендарная шаурма или пицца-вечер вдвоём 🌯🍕',
+      'Набор вкусняшек: шоколадка Milka, желейки и любимые снеки 🍫',
+      'Стратегический запас напитков: энергетик, сок, вкусный чай или кофе с булочкой ⚡️☕️',
+      'Секретный сертификат 18+ на расслабляющий массаж и пикантные штучки для парочек 🔥💋'
+    ];
+
+    const ROUND_3_REBUS = [
+      {
+        emoji: '🔵 + 👶👫 + 🎬',
+        options: ['Смурфики', 'Аватар', 'Головоломка'],
+        answer: 'Смурфики',
+        loot: 'Крутой набор Lego / сложный конструктор (тачки, техника или архитектура для дофаминового вечера)'
+      },
+      {
+        emoji: '🏢 + 👹👹',
+        options: ['Корпорация монстров', 'Офис', 'Охотники за привидениями'],
+        answer: 'Корпорация монстров',
+        loot: 'Магнитный пауэрбанк (MagSafe) или беспроводная зарядка для стола'
+      },
+      {
+        emoji: '🐱 + 🍝 + 😴',
+        options: ['Гарфилд', 'Кот в сапогах', 'Том и Джерри'],
+        answer: 'Гарфилд',
+        loot: 'Игрушки для пушистой банды — Локи и Тора (и немного для их хозяина)'
+      },
+      {
+        emoji: '🦊 + 🐰 + 🏙️',
+        options: ['Зверополис', 'Тайная жизнь домашних животных', 'Бэмби'],
+        answer: 'Зверополис',
+        loot: 'Билеты в кино, театр или крутой культурный движ вдвоём'
+      },
+      {
+        emoji: '👹👹 + 🧳🏖️',
+        options: ['Монстры на каникулах', 'Шрек', 'Семейка Аддамс'],
+        answer: 'Монстры на каникулах',
+        loot: 'Поход на картинг или активный отдых для выброса адреналина'
+      },
+      {
+        emoji: '🔢 + 🕶️ + 💊',
+        options: ['Матрица', 'Начало', 'Джон Уик'],
+        answer: 'Матрица',
+        loot: 'Стильный ночник / неоновая подсветка или прикольный девайс для комнаты'
+      }
+    ];
+
+    const ROUND_4_AUTO_LOOT = [
+      'Полезный девайс или уход для машины (автопарфюм, держатель, набор автохимии/органайзер)',
+      'Оплата полного бака бензина (чистый кайф и экономия бюджета)'
+    ];
+
+    const CLAW_PRIZES = [
+      { id: 'lego', emoji: '🧱', name: 'Конструктор Lego (дофаминовый вечер)', x: 14, bottom: 12, caught: false },
+      { id: 'perfume', emoji: '🧴', name: 'Топовый мужской парфюм', x: 28, bottom: 30, caught: false },
+      { id: 'car', emoji: '⛽', name: 'Авто-гаджет или оплата полного бака бензина', x: 43, bottom: 10, caught: false },
+      { id: 'hoodie', emoji: '🧥', name: 'Уютный оверсайз худи', x: 58, bottom: 28, caught: false },
+      { id: 'massage', emoji: '💆', name: 'Сертификат на массаж 18+ с поцелуйчиками 💋', x: 73, bottom: 12, caught: false },
+      { id: 'snacks', emoji: '🍫', name: 'Набор любимых вкусняшек', x: 86, bottom: 30, caught: false },
+      { id: 'thor', emoji: '🐈', name: 'Игрушки для кота Тора', x: 22, bottom: 6, caught: false },
+      { id: 'loki', emoji: '🐶', name: 'Игрушки для пса Локи', x: 51, bottom: 6, caught: false },
+      { id: 'cinema', emoji: '🎟️', name: 'Билеты в кино вдвоём', x: 80, bottom: 6, caught: false }
+    ];
+
+    /* ДАННЫЕ РАУНДА 6: ОГРАБЛЕНИЕ РЕЗИДЕНЦИИ ДЕДА МОРОЗА */
+    const HEIST_R2_RIDDLES = [
+      {
+        q: 'Какой пароль от сейфа с самым дорогим лутом, если эльф забыл цифры, но помнит главное?',
+        options: ['1234-квантум', 'Любимый-Никита-💋', 'Пароль-от-WiFi'],
+        answer: 'Любимый-Никита-💋',
+        loot: 'Премиальный парфюм из личной коллекции Деда Мороза'
+      },
+      {
+        q: 'Что в сортировочном цехе всегда стоит на месте, но при этом работает без остановки?',
+        options: ['Эльф-стажёр', 'Конвейерная лента', 'Сугроб'],
+        answer: 'Конвейерная лента',
+        loot: 'Уютный свитшот «Северный Люкс» для зимних вечеров'
+      },
+      {
+        q: 'Пикантный вопрос от эльфа: что лучше всего греет в резиденции в -30°C?',
+        options: ['Горячий какао и поцелуйчики 💋', 'Запасной носок', 'Инструкция к пылесосу'],
+        answer: 'Горячий какао и поцелуйчики 💋',
+        loot: 'Коробка редких новогодних вкусняшек и трюфелей'
+      }
+    ];
+
+    const HEIST_VAULTS = [
+      {
+        id: 'gold',
+        cls: 'gold',
+        title: '🥇 Золотой сейф',
+        desc: 'Сверкает так, что ослепляет даже оленей.',
+        correctTool: 'laser',
+        loot: 'СУПЕР-ЛУТ: Коллекционный набор Lego + сертификат на полный бак бензина'
+      },
+      {
+        id: 'emerald',
+        cls: 'emerald',
+        title: '💚 Изумрудный сейф',
+        desc: 'Под охраной магии Главного Эльфа.',
+        correctTool: 'pick',
+        loot: 'СУПЕР-ЛУТ: Люксовый парфюм + VIP-ужин в ресторане вдвоём'
+      },
+      {
+        id: 'secret',
+        cls: 'secret',
+        title: '🔥 Секретный сейф 18+',
+        desc: 'Только для самых дерзких грабителей.',
+        correctTool: 'kiss',
+        loot: 'СУПЕР-ЛУТ: Ночь поцелуйчиков, массаж 18+ и исполнение тайного желания 💋'
+      }
+    ];
+
+    /* ДАННЫЕ РАУНДА 7: СИМУЛЯТОР НОВОГОДНЕГО АЛХИМИКА */
+    const ALCHEMY_INGREDIENTS = [
+      { id: 'fuss', name: 'Щепотка суеты', icon: '⚡', locked: false, unlockType: null },
+      { id: 'chill', name: 'Чистый чилл', icon: '🧊', locked: false, unlockType: null },
+      { id: 'mandarin', name: 'Запах мандаринов', icon: '🍊', locked: false, unlockType: null },
+      { id: 'drop', name: 'Новогодний завоз', icon: '🎁', locked: false, unlockType: null },
+      { id: 'speed', name: 'Эликсир скорости', icon: '🏎', locked: true, unlockType: 'memory' },
+      { id: 'luxury', name: 'Тяжелый люкс', icon: '💎', locked: true, unlockType: 'catch' },
+      { id: 'secret18', name: 'Секретный соус 18+', icon: '🔥', locked: true, unlockType: 'quiz1' },
+      { id: 'dopamine', name: 'Дофамин для сборки', icon: '🧩', locked: true, unlockType: 'quiz2' }
+    ];
+
+    const ALCHEMY_QUIZZES = {
+      quiz1: {
+        title: 'Проверка для «Секретного соуса 18+» 🔥',
+        q: 'Честный вопрос от Главного Эльфа: что лучше всего поднимает температуру в лаборатории?',
+        options: ['Поцелуйчики и обнимашки до утра 💋', 'Открыть форточку', 'Почитать инструкцию к котлу'],
+        answer: 'Поцелуйчики и обнимашки до утра 💋'
+      },
+      quiz2: {
+        title: 'Проверка для «Дофамина для сборки» 🧩',
+        q: 'Если на полу осталась одна лишняя деталька Lego, что это значит?',
+        options: ['Это тюнинг! Сделаю ещё круче 😎', 'Пора плакать', 'Это деталька для Тора и Локи'],
+        answer: 'Это тюнинг! Сделаю ещё круче 😎'
+      }
+    };
+
+    /*************************************************************
+     * СОСТОЯНИЕ ИГРЫ
+     *************************************************************/
+    const state = {
+      screen: 'gate',
+      gateErrors: 0,
+      r1Idx: 0,
+      r1Phase: 'q',
+      r2Idx: 0,
+      r3Idx: 0,
+      r3Phase: 'q',
+      r4LootIdx: 0,
+      bag: [],
+      dropped: [],
+      stremNorm: [],
+      bonusSelected: new Set(),
+      carColorAnswer: '',
+      secretWish: '',
+      clawTokens: 4,
+      clawX: 50,
+      clawBusy: false,
+      clawCaughtPrize: null,
+      /* Раунд 6 */
+      heistR1Method: '',
+      heistR1Loot: '',
+      heistR1Done: false,
+      heistR2Idx: 0,
+      heistR2Phase: 'q',
+      heistVaultsOpened: [],
+      heistReport: [],
+      /* Раунд 7 */
+      alchemyUnlocked: new Set(['fuss', 'chill', 'mandarin', 'drop']),
+      alchemySelected: [],
+      alchemyBrewedCount: 0,
+      alchemyMaxBrews: 3,
+      alchemyCurrentLoot: null,
+      alchemyBrewing: false,
+      alchemyActiveQuiz: null,
+      alchemyReport: []
+    };
+
+    const root = document.getElementById('gameRoot');
+    const bagCountEl = document.getElementById('bagCount');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressLabel = document.getElementById('progressLabel');
+    const progressPct = document.getElementById('progressPct');
+    const progressFill = document.getElementById('progressFill');
+
+    function updateBagUI() {
+      bagCountEl.textContent = `${state.bag.length} шт.`;
+    }
+
+    function setProgress(label, pct) {
+      if (!label) {
+        progressWrap.classList.remove('visible');
+        return;
+      }
+      progressWrap.classList.add('visible');
+      progressLabel.textContent = label;
+      progressPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function addToBag(item) {
+      if (!state.bag.includes(item)) state.bag.push(item);
+      updateBagUI();
+    }
+
+    function addToDropped(item) {
+      if (!state.dropped.includes(item)) state.dropped.push(item);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /*************************************************************
+     * МОДАЛЬНОЕ ОКНО БАГАЖА
+     *************************************************************/
+    document.getElementById('openBagBtn').addEventListener('click', () => {
+      const body = document.getElementById('bagModalBody');
+      if (state.bag.length === 0) {
+        body.innerHTML = `<p class="card-subtitle" style="text-align:center;margin:16px 0;">В багаже пока пусто — вперёд за лутом, пусечка! 🎁</p>`;
+      } else {
+        body.innerHTML = `
+          <p style="font-size:12px;color:var(--gold);font-weight:700;text-transform:uppercase;">Оставлено себе (${state.bag.length}):</p>
+          <ul class="loot-list">
+            ${state.bag.map(item => `<li>✅ ${escapeHtml(item)}</li>`).join('')}
+          </ul>
+          ${state.dropped.length ? `
+            <p style="font-size:12px;color:#fda4af;font-weight:700;text-transform:uppercase;margin-top:14px;">Выкинуто за борт (${state.dropped.length}):</p>
+            <ul class="loot-list dropped">
+              ${state.dropped.map(item => `<li>❌ ${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          ` : ''}
+        `;
+      }
+      document.getElementById('bagModal').classList.add('open');
+    });
+
+    document.getElementById('closeBagBtn').addEventListener('click', () => {
+      document.getElementById('bagModal').classList.remove('open');
+    });
+
+    document.getElementById('bagModal').addEventListener('click', (e) => {
+      if (e.target.id === 'bagModal') e.target.classList.remove('open');
+    });
+
+    /*************************************************************
+     * РЕНДЕР ЭКРАНОВ
+     *************************************************************/
+    function render() {
+      switch (state.screen) {
+        case 'gate': renderGate(); break;
+        case 'intro': renderIntro(); break;
+        case 'r1': renderRound1(); break;
+        case 'r2_intro': renderRound2Intro(); break;
+        case 'r2_blitz': renderRound2Blitz(); break;
+        case 'r2_bonus': renderRound2Bonus(); break;
+        case 'r3_intro': renderRound3Intro(); break;
+        case 'r3': renderRound3(); break;
+        case 'r4_intro': renderRound4Intro(); break;
+        case 'r4_step1': renderRound4Step1(); break;
+        case 'r4_step2': renderRound4Step2(); break;
+        case 'r4_cat': renderRound4Cat(); break;
+        case 'r4_loot': renderRound4Loot(); break;
+        case 'r5_claw': renderRound5Claw(); break;
+        case 'r5_hearts': renderRound5Hearts(); break;
+        case 'r6_intro': renderRound6Intro(); break;
+        case 'r6_room1': renderRound6Room1(); break;
+        case 'r6_room1_stealth': renderRound6Room1Stealth(); break;
+        case 'r6_room1_loot': renderRound6Room1Loot(); break;
+        case 'r6_room2': renderRound6Room2(); break;
+        case 'r6_room3': renderRound6Room3(); break;
+        case 'r7_alchemy': renderRound7Alchemy(); break;
+        case 'r7_memory': renderRound7Memory(); break;
+        case 'r7_catch': renderRound7Catch(); break;
+        case 'r7_quiz': renderRound7Quiz(); break;
+        case 'final': renderFinal(); break;
+        case 'victory': renderVictory(); break;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ЭТАП 0: ВРАТА */
+    function renderGate() {
+      setProgress(null, 0);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">❄️ Этап 0 • Врата Северного Полюса</div>
+          <h1 class="card-title">Раунд 2: D&amp;D Лутинг-квест</h1>
+          <p class="card-subtitle">Врата открываются только тем, кто знает заветный пароль. Ошибёшься — синяя птица и Эльф тебя не пожалеют!</p>
+
+          <div class="hero-duo">
+            <div class="char-mini">
+              <div class="char-emoji">🧝‍♀️</div>
+              <div class="char-name">Главный Эльф</div>
+            </div>
+            <div class="char-mini">
+              <div class="char-emoji">🧙‍♂️</div>
+              <div class="char-name">Путник Никита</div>
+            </div>
+          </div>
+
+          <input type="text" id="passInput" class="input-field" placeholder="Введи секретный пароль..." autocomplete="off" />
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="enterGateBtn">Открыть Врата 🗝️</button>
+          </div>
+        </section>
+      `;
+
+      const input = document.getElementById('passInput');
+      const btn = document.getElementById('enterGateBtn');
+
+      function checkPassword() {
+        const normalized = input.value.toLowerCase().replace(/\s+/g, '');
+        if (normalized === 'ялюблюангелину') {
+          state.screen = 'intro';
+          render();
+          showElfPopup(
+            'Я сказала — стартуем! На правах главного эльфа открываю второй раунд ✨',
+            { buttonText: 'Вперёд ➡️' }
+          );
+          return;
+        }
+        state.gateErrors += 1;
+        if (state.gateErrors === 1) {
+          showElfPopup(
+            'Вряд-ли. Пароль неверный, вы проиграли... шутка 😂 Попробуй ещё раз, пусечка!',
+            {
+              title: 'Синяя птица 🐦',
+              emojiAvatar: '🐦',
+              buttonText: 'Попробую ещё 😄'
+            }
+          );
+        } else if (state.gateErrors === 2) {
+          showElfPopup(
+            '⏳ Спустя 10 часов... Спустя сто лет... Етить колотить, Никита, вдох-выдох! Соберись!',
+            {
+              title: 'Заставка времени ⏳',
+              emojiAvatar: '⏳',
+              buttonText: 'Собрался! 💪'
+            }
+          );
+        } else {
+          showElfPopup(
+            'Ладно, я обещаю сильно не мучить 😉 Подсказка: напиши свои чувства и имя той, кто устроила этот завоз (формат: я люблю Имя)',
+            {
+              title: 'Подсказка Эльфа 💡',
+              buttonText: 'Понял 😄'
+            }
+          );
+        }
+      }
+
+      btn.addEventListener('click', checkPassword);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkPassword();
+      });
+    }
+
+    function renderIntro() {
+      setProgress('Вход выполнен', 5);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">✨ Врата открыты!</div>
+          <h2 class="card-title">«Я сказала — стартуем!»</h2>
+          <div class="boss-quote">
+            «На правах главного эльфа и с уважением к тебе, пусечка-бусечка, открываю второй раунд. Проходи испытания, открывай сундуки и решай, что положить в багаж, а что отправить в утиль!»
+          </div>
+          <p class="card-subtitle">Впереди 4 босса, <b>Новогодний кран-хватайка</b>, <b>Ограбление резиденции Деда Мороза</b> и финальный <b>Симулятор новогоднего алхимика</b>! Вся твоя добыча сохраняется в багаже сверху.</p>
+          <button type="button" class="btn btn-gold" id="startR1Btn">К первому боссу! ⚔️</button>
+        </section>
+      `;
+      document.getElementById('startR1Btn').addEventListener('click', () => {
+        state.screen = 'r1';
+        render();
+      });
+    }
+
+    /* РАУНД 1: ЗАГАДКИ */
+    function renderRound1() {
+      const item = ROUND_1_RIDDLES[state.r1Idx];
+      const pct = Math.round(8 + (state.r1Idx / ROUND_1_RIDDLES.length) * 18);
+      setProgress(`Раунд 1 • Загадка ${state.r1Idx + 1}/${ROUND_1_RIDDLES.length}`, pct);
+
+      if (state.r1Phase === 'q') {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🎭 Раунд 1 • Хранитель Пикантных Загадок</div>
+            <h2 class="card-title">Загадка №${state.r1Idx + 1}</h2>
+            <p class="card-subtitle">Лут этого этажа: стиль, сумки и аксессуары. Думай чисто — или не очень 😉</p>
+
+            <div class="riddle-box">«${escapeHtml(item.q)}»</div>
+
+            <div class="stack" id="optionsList">
+              ${item.options.map(opt => `
+                <button type="button" class="btn btn-choice" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+              `).join('')}
+            </div>
+
+            <button type="button" class="btn btn-ghost" style="margin-top:12px;" id="hintBtn">Подсказка Эльфа 💡</button>
+          </section>
+        `;
+
+        document.getElementById('hintBtn').addEventListener('click', () => {
+          showElfPopup(item.hint, { title: 'Подсказка Эльфа 💡', buttonText: 'Понял 😄' });
+        });
+
+        document.querySelectorAll('#optionsList .btn-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.opt === item.answer) {
+              showElfPopup(getElfPhrase('correct'), {
+                buttonText: 'К сундуку ➡️',
+                onClose: () => {
+                  state.r1Phase = 'chest';
+                  render();
+                }
+              });
+            } else {
+              showElfPopup(getElfPhrase('wrong'), { buttonText: 'Попробую ещё 😄' });
+            }
+          });
+        });
+      } else {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🎁 Сундук ${state.r1Idx + 1} открыт!</div>
+            <div class="chest-box">
+              <div class="chest-icon">🧰</div>
+              <div class="loot-tag">Добыча Раунда 1</div>
+              <div class="loot-title">${escapeHtml(item.loot)}</div>
+              <p class="card-subtitle" style="margin:8px 0 0;">Положишь в багаж?</p>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-emerald" id="takeLootBtn">В багаж! ✅</button>
+              <button type="button" class="btn btn-danger" id="dropLootBtn">Выкинуть за борт ❌</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('takeLootBtn').addEventListener('click', () => {
+          addToBag(item.loot);
+          nextR1();
+        });
+        document.getElementById('dropLootBtn').addEventListener('click', () => {
+          addToDropped(item.loot);
+          showElfPopup(getElfPhrase('trash'), {
+            buttonText: 'Дальше ➡️',
+            onClose: nextR1
+          });
+        });
+      }
+    }
+
+    function nextR1() {
+      if (state.r1Idx + 1 < ROUND_1_RIDDLES.length) {
+        state.r1Idx += 1;
+        state.r1Phase = 'q';
+      } else {
+        state.screen = 'r2_intro';
+      }
+      render();
+    }
+
+    /* РАУНД 2: СТРЁМ ИЛИ НОРМ */
+    function renderRound2Intro() {
+      setProgress('Раунд 2 • Гоблин в Кандибобере', 28);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">👹 Раунд 2 • Босс</div>
+          <h2 class="card-title">Гоблин в Кандибобере</h2>
+          <div class="boss-quote">
+            «Если я ношу кандибобер на голове, это не значит, что я не проверю твои грин и ред флаги! Товарищ адвокат, АДВОКАТ!!»
+          </div>
+          <p class="card-subtitle">Блиц на 7 карточек «СТРЁМ или НОРМ». Все ответы летят в секретный отчёт, а в конце тебя ждёт бонусный сундук с вкусняшками и 18+ приколом.</p>
+          <button type="button" class="btn btn-gold" id="startR2Btn">Погнали в блиц! ⚡️</button>
+        </section>
+      `;
+      document.getElementById('startR2Btn').addEventListener('click', () => {
+        state.screen = 'r2_blitz';
+        render();
+      });
+    }
+
+    function renderRound2Blitz() {
+      const q = ROUND_2_BLITZ[state.r2Idx];
+      const pct = Math.round(30 + (state.r2Idx / ROUND_2_BLITZ.length) * 12);
+      setProgress(`Раунд 2 • Карточка ${state.r2Idx + 1}/${ROUND_2_BLITZ.length}`, pct);
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">⚖️ Блиц: СТРЁМ или НОРМ</div>
+          <h2 class="card-title">Ситуация №${state.r2Idx + 1}</h2>
+          <div class="riddle-box">${escapeHtml(q)}</div>
+          <div class="row-2">
+            <button type="button" class="btn btn-emerald" id="normBtn">НОРМ<br><small>(Грин флаг 🟢)</small></button>
+            <button type="button" class="btn btn-danger" id="stremBtn">СТРЁМ<br><small>(Ред флаг 🔴)</small></button>
+          </div>
+        </section>
+      `;
+
+      const handlePick = (verdict) => {
+        state.stremNorm.push({ q, verdict });
+        if (state.r2Idx + 1 < ROUND_2_BLITZ.length) {
+          state.r2Idx += 1;
+          render();
+        } else {
+          state.screen = 'r2_bonus';
+          render();
+          showElfPopup(
+            'А теперь выбирай вкусняшки и бонусный кайф — можно взять сразу несколько! 🎁',
+            { buttonText: 'Выбираю ➡️' }
+          );
+        }
+      };
+
+      document.getElementById('normBtn').addEventListener('click', () => handlePick('НОРМ (Грин флаг)'));
+      document.getElementById('stremBtn').addEventListener('click', () => handlePick('СТРЁМ (Ред флаг)'));
+    }
+
+    function renderRound2Bonus() {
+      setProgress('Раунд 2 • Бонусный сундук', 44);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🎁 Бонусный сундук от Эльфа</div>
+          <h2 class="card-title">Вкусняшки и пикантный бонус</h2>
+          <p class="card-subtitle">Отметь всё, что хочешь положить в багаж (можно несколько позиций!):</p>
+
+          <div class="stack" id="bonusList">
+            ${ROUND_2_BONUS.map((item, i) => `
+              <label class="bonus-item ${state.bonusSelected.has(item) ? 'selected' : ''}">
+                <input type="checkbox" data-idx="${i}" ${state.bonusSelected.has(item) ? 'checked' : ''} />
+                <span>${escapeHtml(item)}</span>
+              </label>
+            `).join('')}
+          </div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="confirmBonusBtn">Забрать выбранное и идти дальше 🚀</button>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('#bonusList input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = ROUND_2_BONUS[Number(cb.dataset.idx)];
+          if (cb.checked) {
+            state.bonusSelected.add(item);
+            cb.closest('.bonus-item').classList.add('selected');
+          } else {
+            state.bonusSelected.delete(item);
+            cb.closest('.bonus-item').classList.remove('selected');
+          }
+        });
+      });
+
+      document.getElementById('confirmBonusBtn').addEventListener('click', () => {
+        ROUND_2_BONUS.forEach(item => {
+          if (state.bonusSelected.has(item)) addToBag(item);
+          else addToDropped(item);
+        });
+        state.screen = 'r3_intro';
+        render();
+      });
+    }
+
+    /* РАУНД 3: ЭМОДЗИ-РЕБУСЫ */
+    function renderRound3Intro() {
+      setProgress('Раунд 3 • Мастер Эмодзи-Ребусов', 48);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🎬 Раунд 3 • Босс</div>
+          <h2 class="card-title">Мастер Эмодзи-Ребусов</h2>
+          <div class="boss-quote">
+            «А чё это вы тут делаете? Проверим, как у вас с логикой и памятью, ведь со сном у вас нет проблем 😈 Расшифруй 6 кино-ребусов!»
+          </div>
+          <p class="card-subtitle">В сундуках этого раунда: Lego, техника, игрушки для Локи и Тора и культурный движ.</p>
+          <button type="button" class="btn btn-gold" id="startR3Btn">К ребусам! 🧩</button>
+        </section>
+      `;
+      document.getElementById('startR3Btn').addEventListener('click', () => {
+        state.screen = 'r3';
+        render();
+      });
+    }
+
+    function renderRound3() {
+      const item = ROUND_3_REBUS[state.r3Idx];
+      const pct = Math.round(50 + (state.r3Idx / ROUND_3_REBUS.length) * 14);
+      setProgress(`Раунд 3 • Ребус ${state.r3Idx + 1}/${ROUND_3_REBUS.length}`, pct);
+
+      if (state.r3Phase === 'q') {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🎬 Кино-ребус ${state.r3Idx + 1} из ${ROUND_3_REBUS.length}</div>
+            <h2 class="card-title">Угадай фильм или мультик</h2>
+            <div class="riddle-box emoji-rebus">${item.emoji}</div>
+            <div class="stack" id="rebusOptions">
+              ${item.options.map(opt => `
+                <button type="button" class="btn btn-choice" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        document.querySelectorAll('#rebusOptions .btn-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.opt === item.answer) {
+              showElfPopup(getElfPhrase('correct'), {
+                buttonText: 'К сундуку ➡️',
+                onClose: () => {
+                  state.r3Phase = 'chest';
+                  render();
+                }
+              });
+            } else {
+              showElfPopup(getElfPhrase('wrong'), { buttonText: 'Попробую ещё 😄' });
+            }
+          });
+        });
+      } else {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🎁 Сундук открыт!</div>
+            <div class="chest-box">
+              <div class="chest-icon">🧰</div>
+              <div class="loot-tag">Добыча Раунда 3</div>
+              <div class="loot-title">${escapeHtml(item.loot)}</div>
+              <p class="card-subtitle" style="margin:8px 0 0;">Положишь в багаж?</p>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-emerald" id="takeR3Btn">В багаж! ✅</button>
+              <button type="button" class="btn btn-danger" id="dropR3Btn">Выкинуть за борт ❌</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('takeR3Btn').addEventListener('click', () => {
+          addToBag(item.loot);
+          nextR3();
+        });
+        document.getElementById('dropR3Btn').addEventListener('click', () => {
+          addToDropped(item.loot);
+          showElfPopup(getElfPhrase('trash'), {
+            buttonText: 'Дальше ➡️',
+            onClose: nextR3
+          });
+        });
+      }
+    }
+
+    function nextR3() {
+      if (state.r3Idx + 1 < ROUND_3_REBUS.length) {
+        state.r3Idx += 1;
+        state.r3Phase = 'q';
+      } else {
+        state.screen = 'r4_intro';
+      }
+      render();
+    }
+
+    /* РАУНД 4: АВТО-ЭКСПЕРТ */
+    function renderRound4Intro() {
+      setProgress('Раунд 4 • Секретный Босс', 66);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🤡 Секретный Раунд 4</div>
+          <h2 class="card-title">Босс-Клоун «Авто-Эксперт»</h2>
+          <div class="boss-quote">
+            «Внимание! Проверка для владельца стального коня! Не зря же ты его так любишь — сейчас проверим, настоящий ли ты авто-эксперт!»
+          </div>
+          <button type="button" class="btn btn-gold" id="startR4Btn">Принять вызов 🏎️</button>
+        </section>
+      `;
+      document.getElementById('startR4Btn').addEventListener('click', () => {
+        state.screen = 'r4_step1';
+        render();
+      });
+    }
+
+    function renderRound4Step1() {
+      setProgress('Раунд 4 • Шаг 1', 68);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🏎️ Шаг 1 • Настоящий вопрос</div>
+          <h2 class="card-title">Что это за машина?</h2>
+          <p class="card-subtitle">Внимание! Угадай, что это за марка машины на фото?</p>
+
+          <div class="art-frame">
+            <svg viewBox="0 0 400 180" width="100%" style="display:block;filter:grayscale(1) contrast(1.15);">
+              <defs>
+                <linearGradient id="bgCar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2b2b2b"/>
+                  <stop offset="100%" stop-color="#0d0d0d"/>
+                </linearGradient>
+              </defs>
+              <rect width="400" height="180" fill="url(#bgCar)"/>
+              <line x1="20" y1="138" x2="380" y2="138" stroke="#555" stroke-width="2"/>
+              <path d="M52 122 C56 105 78 96 112 92 C142 66 196 54 248 60 C276 64 298 84 316 92 C336 96 350 105 352 122 Z" fill="#d4d4d4" stroke="#ffffff" stroke-width="2"/>
+              <path d="M126 91 C150 70 198 61 242 66 C264 69 278 82 288 91 Z" fill="#171717"/>
+              <line x1="210" y1="64" x2="206" y2="91" stroke="#d4d4d4" stroke-width="3"/>
+              <ellipse cx="72" cy="103" rx="10" ry="6" fill="#fff"/>
+              <path d="M318 88 L348 80 L344 90 Z" fill="#f5f5f5"/>
+              <circle cx="116" cy="126" r="24" fill="#111" stroke="#888" stroke-width="3"/>
+              <circle cx="116" cy="126" r="13" fill="#bdbdbd"/>
+              <circle cx="288" cy="126" r="24" fill="#111" stroke="#888" stroke-width="3"/>
+              <circle cx="288" cy="126" r="13" fill="#bdbdbd"/>
+              <text x="200" y="164" text-anchor="middle" fill="#999" font-size="11" font-family="Montserrat, sans-serif">MONO // 911 SILHOUETTE</text>
+            </svg>
+          </div>
+
+          <div class="stack" id="carOptions">
+            <button type="button" class="btn btn-choice" data-car="BMW M4">BMW M4</button>
+            <button type="button" class="btn btn-choice" data-car="Porsche 911">Porsche 911</button>
+            <button type="button" class="btn btn-choice" data-car="Audi R8">Audi R8</button>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('#carOptions .btn-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.car === 'Porsche 911') {
+            showElfPopup(getElfPhrase('correct'), {
+              buttonText: 'Дальше ➡️',
+              onClose: () => {
+                state.screen = 'r4_step2';
+                render();
+              }
+            });
+          } else {
+            showElfPopup(getElfPhrase('wrong'), { buttonText: 'Попробую ещё 😄' });
+          }
+        });
+      });
+    }
+
+    function renderRound4Step2() {
+      setProgress('Раунд 4 • Шаг 2', 70);
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">🤡 Троллинг от Босса-Клоуна</div>
+          <div style="font-size:64px;line-height:1.1;margin:8px 0;">🤡</div>
+          <h2 class="card-title">ХА-ХА! Попался!</h2>
+          <p class="card-subtitle">Это была только разминка! А теперь главное задание — угадай, <b>КАКОГО ОНА ЦВЕТА</b> на оригинальном цветном фото! 😂</p>
+
+          <div class="stack" id="colorOptions">
+            <button type="button" class="btn btn-choice" data-color="Красная как огонь">Красная как огонь</button>
+            <button type="button" class="btn btn-choice" data-color="Жёлтая">Жёлтая</button>
+            <button type="button" class="btn btn-choice" data-color="Синяя">Синяя</button>
+            <button type="button" class="btn btn-choice" data-color="Да она же чёрно-белая, вы чё, осуждаю! 😂">Да она же чёрно-белая, вы чё, осуждаю! 😂</button>
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('#colorOptions .btn-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.carColorAnswer = btn.dataset.color;
+          state.screen = 'r4_cat';
+          render();
+        });
+      });
+    }
+
+    function renderRound4Cat() {
+      setProgress('Раунд 4 • Авто-лут', 72);
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">🐱 The Corporate Cat</div>
+          <div class="art-frame" style="padding:18px;background:linear-gradient(135deg,#132a25,#0a1714);">
+            <div style="font-size:62px;line-height:1;">🐱👔👍</div>
+            <div style="font-size:12px;color:var(--gold);margin-top:8px;font-weight:700;letter-spacing:0.06em;">THE CORPORATE CAT APPROVES</div>
+          </div>
+          <h2 class="card-title">Красавчик, цвет — секрет фирмы!</h2>
+          <p class="card-subtitle">Но раз у тебя есть стальной конь, держи два финальных авто-сундука:</p>
+          <button type="button" class="btn btn-gold" id="toAutoLootBtn">Открыть авто-сундуки 🎁</button>
+        </section>
+      `;
+      document.getElementById('toAutoLootBtn').addEventListener('click', () => {
+        state.screen = 'r4_loot';
+        render();
+      });
+    }
+
+    function renderRound4Loot() {
+      const loot = ROUND_4_AUTO_LOOT[state.r4LootIdx];
+      setProgress(`Раунд 4 • Авто-сундук ${state.r4LootIdx + 1}/2`, state.r4LootIdx === 0 ? 73 : 75);
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🚗 Авто-сундук ${state.r4LootIdx + 1}</div>
+          <div class="chest-box">
+            <div class="chest-icon">🧰</div>
+            <div class="loot-tag">Финальный авто-лут</div>
+            <div class="loot-title">${escapeHtml(loot)}</div>
+            <p class="card-subtitle" style="margin:8px 0 0;">Положишь в багаж?</p>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn-emerald" id="takeAutoBtn">В багаж! ✅</button>
+            <button type="button" class="btn btn-danger" id="dropAutoBtn">Выкинуть за борт ❌</button>
+          </div>
+        </section>
+      `;
+
+      const proceed = () => {
+        if (state.r4LootIdx + 1 < ROUND_4_AUTO_LOOT.length) {
+          state.r4LootIdx += 1;
+        } else {
+          state.screen = 'r5_claw';
+        }
+        render();
+      };
+
+      document.getElementById('takeAutoBtn').addEventListener('click', () => {
+        addToBag(loot);
+        proceed();
+      });
+      document.getElementById('dropAutoBtn').addEventListener('click', () => {
+        addToDropped(loot);
+        showElfPopup(getElfPhrase('trash'), {
+          buttonText: 'Дальше ➡️',
+          onClose: proceed
+        });
+      });
+    }
+
+    /* РАУНД 5: НОВОГОДНИЙ КРАН-ХВАТАЙКА */
+    function renderRound5Claw() {
+      setProgress('Раунд 5 • Новогодний кран-хватайка', 77);
+
+      if (state.clawCaughtPrize) {
+        const prize = state.clawCaughtPrize;
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🧸 Раунд 5 • Улов пойман!</div>
+            <div class="chest-box">
+              <div class="chest-icon">${prize.emoji}</div>
+              <div class="loot-tag">Капсула из автомата</div>
+              <div class="loot-title">${escapeHtml(prize.name)}</div>
+              <p class="card-subtitle" style="margin:8px 0 0;">Какой умничка, пусечка! За такой завоз сейчас расцелую 💋✨</p>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-emerald" id="clawKeepBtn">Положить в багаж ✅</button>
+              <button type="button" class="btn btn-danger" id="clawDropBtn">Выкинуть в утиль ❌</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('clawKeepBtn').addEventListener('click', () => {
+          addToBag(prize.name);
+          state.clawCaughtPrize = null;
+          render();
+        });
+        document.getElementById('clawDropBtn').addEventListener('click', () => {
+          addToDropped(prize.name);
+          state.clawCaughtPrize = null;
+          showElfPopup(getElfPhrase('trash'), {
+            buttonText: 'Дальше ➡️',
+            onClose: render
+          });
+        });
+        return;
+      }
+
+      const remaining = CLAW_PRIZES.filter(p => !p.caught);
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🕹️ Раунд 5 • Новогодний кран-хватайка</div>
+          <h2 class="card-title">Лови подарки клешнёй!</h2>
+          <p class="card-subtitle">Двигай клешню влево-вправо и жми <b>«СХВАТИТЬ!»</b>. Осторожно: тяжёлые коробки иногда выскальзывают (шанс 20%) 😉</p>
+
+          <div class="claw-hud">
+            <span class="claw-tokens">🪙 Жетоны: <b id="clawTokensVal">${state.clawTokens}</b></span>
+            <span style="color:var(--text-muted);">Капсул: ${remaining.length}/${CLAW_PRIZES.length}</span>
+          </div>
+
+          <div class="claw-cabinet" id="clawCabinet">
+            <div class="claw-rail"></div>
+            <div class="claw-assembly" id="clawAssembly" style="left:${state.clawX}%">
+              <div class="claw-carriage"></div>
+              <div class="claw-cable" id="clawCable"></div>
+              <div class="claw-head">
+                <div class="claw-hub"></div>
+                <div class="claw-arm left"></div>
+                <div class="claw-arm right"></div>
+                <div class="claw-grabbed-item" id="clawGrabbed"></div>
+              </div>
+            </div>
+            <div class="claw-floor">
+              ${CLAW_PRIZES.map(p => `
+                <div class="claw-prize ${p.caught ? 'caught' : ''}" id="prize-${p.id}" style="left:${p.x}%;bottom:${p.bottom}px;" title="${escapeHtml(p.name)}">
+                  ${p.emoji}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="claw-controls">
+            <button type="button" class="claw-btn-move" id="clawLeftBtn" aria-label="Влево">⬅️</button>
+            <button type="button" class="btn btn-gold claw-btn-grab" id="clawGrabBtn">СХВАТИТЬ!</button>
+            <button type="button" class="claw-btn-move" id="clawRightBtn" aria-label="Вправо">➡️</button>
+          </div>
+
+          ${state.clawTokens <= 0 && remaining.length > 0 ? `
+            <div class="stack" style="margin-top:8px;">
+              <button type="button" class="btn btn-emerald" id="earnTokensBtn">Заработать +2 жетона ❤️</button>
+            </div>
+          ` : ''}
+
+          <div class="stack" style="margin-top:10px;">
+            <button type="button" class="btn btn-gold" id="finishClawBtn">К Раунду 6: Ограбление резиденции 🚨</button>
+          </div>
+        </section>
+      `;
+
+      const assembly = document.getElementById('clawAssembly');
+      const cable = document.getElementById('clawCable');
+      const grabbedEl = document.getElementById('clawGrabbed');
+      const leftBtn = document.getElementById('clawLeftBtn');
+      const rightBtn = document.getElementById('clawRightBtn');
+      const grabBtn = document.getElementById('clawGrabBtn');
+      const earnBtn = document.getElementById('earnTokensBtn');
+
+      function moveClaw(delta) {
+        if (state.clawBusy) return;
+        state.clawX = Math.max(12, Math.min(88, state.clawX + delta));
+        assembly.style.left = `${state.clawX}%`;
+      }
+
+      leftBtn.addEventListener('click', () => moveClaw(-9));
+      rightBtn.addEventListener('click', () => moveClaw(9));
+
+      grabBtn.addEventListener('click', () => {
+        if (state.clawBusy) return;
+        const avail = CLAW_PRIZES.filter(p => !p.caught);
+        if (avail.length === 0) {
+          showElfPopup('Ты вообще все капсулы вытащил! Настоящий чемпион, пусечка! 🏆💋', { buttonText: 'К Раунду 6 ➡️' });
+          return;
+        }
+        if (state.clawTokens <= 0) {
+          showElfPopup('Жетоны закончились! Нажми «Заработать +2 жетона», чтобы натапать сердечки и продолжить 😉', { buttonText: 'Окей!' });
+          return;
+        }
+
+        state.clawBusy = true;
+        state.clawTokens -= 1;
+        document.getElementById('clawTokensVal').textContent = state.clawTokens;
+        grabBtn.disabled = true;
+
+        let target = avail[0];
+        let minDist = Math.abs(target.x - state.clawX);
+        for (const p of avail) {
+          const d = Math.abs(p.x - state.clawX);
+          if (d < minDist) {
+            minDist = d;
+            target = p;
+          }
+        }
+
+        assembly.classList.remove('closed');
+        cable.style.height = '180px';
+
+        setTimeout(() => {
+          assembly.classList.add('closed');
+          const willSlip = Math.random() < 0.2;
+          const prizeEl = document.getElementById(`prize-${target.id}`);
+
+          if (prizeEl) prizeEl.style.opacity = '0';
+          grabbedEl.textContent = target.emoji;
+          grabbedEl.classList.remove('dropping');
+
+          setTimeout(() => {
+            cable.style.height = '28px';
+
+            if (willSlip) {
+              setTimeout(() => {
+                grabbedEl.classList.add('dropping');
+                if (prizeEl) prizeEl.style.opacity = '1';
+                setTimeout(() => {
+                  grabbedEl.textContent = '';
+                  assembly.classList.remove('closed');
+                  state.clawBusy = false;
+                  showElfPopup('Емае, криворучка сладкий, соберись! 😂 Коробка выскользнула — попробуй ещё раз!', {
+                    buttonText: 'Ой, давай ещё 😂',
+                    onClose: render
+                  });
+                }, 420);
+              }, 350);
+            } else {
+              target.caught = true;
+              setTimeout(() => {
+                state.clawBusy = false;
+                state.clawCaughtPrize = target;
+                showElfPopup('Какой умничка, пусечка! За такой завоз сейчас расцелую 💋✨', {
+                  buttonText: 'Посмотреть приз 🎁',
+                  onClose: render
+                });
+              }, 580);
+            }
+          }, 260);
+        }, 560);
+      });
+
+      if (earnBtn) {
+        earnBtn.addEventListener('click', () => {
+          state.screen = 'r5_hearts';
+          render();
+        });
+      }
+
+      document.getElementById('finishClawBtn').addEventListener('click', () => {
+        state.screen = 'r6_intro';
+        render();
+      });
+    }
+
+    /* МИНИ-ИСПЫТАНИЕ ДЛЯ +2 ЖЕТОНОВ: НАТАПАТЬ 20 СЕРДЕЧЕК ЗА 6 СЕКУНД */
+    function renderRound5Hearts() {
+      setProgress('Мини-испытание • +2 жетона', 78);
+      let tapped = 0;
+      let timeLeft = 6.0;
+      let timerId = null;
+      let finished = false;
+
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">❤️ Мини-испытание на жетоны</div>
+          <h2 class="card-title">Натапай 20 сердечек за 6 сек!</h2>
+          <p class="card-subtitle">Лови сердечко — и получишь <b>+2 жетона</b> на кран-хватайку 💋</p>
+
+          <div class="claw-hud">
+            <span class="claw-tokens">❤️ Поймано: <b id="heartCount">0</b>/20</span>
+            <span style="color:var(--cyber-cyan);">⏱ <b id="heartTime">6.0</b> с</span>
+          </div>
+
+          <div class="heart-arena" id="heartArena">
+            <button type="button" class="heart-tap-btn" id="heartTapBtn" style="left:50%;top:50%;">❤️</button>
+          </div>
+
+          <button type="button" class="btn btn-ghost" id="cancelHeartsBtn">Вернуться к автомату</button>
+        </section>
+      `;
+
+      const countEl = document.getElementById('heartCount');
+      const timeEl = document.getElementById('heartTime');
+      const btn = document.getElementById('heartTapBtn');
+      const cancelBtn = document.getElementById('cancelHeartsBtn');
+
+      function moveHeart() {
+        const x = 14 + Math.random() * 72;
+        const y = 20 + Math.random() * 60;
+        btn.style.left = `${x}%`;
+        btn.style.top = `${y}%`;
+      }
+
+      function finish(won) {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+        if (won) {
+          state.clawTokens += 2;
+          showElfPopup('Ого, какие быстрые пальчики! Держи +2 жетона и поцелуйчик 💋✨', {
+            buttonText: 'К автомату 🕹️',
+            onClose: () => {
+              state.screen = 'r5_claw';
+              render();
+            }
+          });
+        } else {
+          showElfPopup('Эх, немного не успел, пусечка! Попробуй ещё раз — я в тебя верю 🥰', {
+            buttonText: 'Ещё попытка 💪',
+            onClose: render
+          });
+        }
+      }
+
+      btn.addEventListener('click', () => {
+        if (finished) return;
+        if (!timerId) {
+          timerId = setInterval(() => {
+            timeLeft = Math.max(0, timeLeft - 0.1);
+            timeEl.textContent = timeLeft.toFixed(1);
+            if (timeLeft <= 0) finish(false);
+          }, 100);
+        }
+        tapped += 1;
+        countEl.textContent = tapped;
+        if (tapped >= 20) finish(true);
+        else moveHeart();
+      });
+
+      cancelBtn.addEventListener('click', () => {
+        finished = true;
+        clearInterval(timerId);
+        state.screen = 'r5_claw';
+        render();
+      });
+    }
+
+    /* ===== РАУНД 6: ОГРАБЛЕНИЕ РЕЗИДЕНЦИИ ДЕДА МОРОЗА ===== */
+    function renderRound6Intro() {
+      setProgress('Раунд 6 • Ограбление резиденции', 80);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🚨 Раунд 6 • Рейд</div>
+          <h2 class="card-title">Ограбление резиденции Деда Мороза</h2>
+          <div class="boss-quote">
+            «Никита, надевай маску грабителя-красавчика! Нам предстоит пройти 3 комнаты: Снежный двор, Сортировочный цех и Главное хранилище. Поцелуйчики ждут на выходе 💋»
+          </div>
+          <p class="card-subtitle">Впереди стелс, взлом кодового замка и два сейфа из трёх на твой выбор.</p>
+          <button type="button" class="btn btn-gold" id="startR6Btn">Начать ограбление 🕶️</button>
+        </section>
+      `;
+      document.getElementById('startR6Btn').addEventListener('click', () => {
+        state.screen = 'r6_room1';
+        render();
+      });
+    }
+
+    function renderRound6Room1() {
+      setProgress('Раунд 6 • Комната 1: Снежный двор', 82);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">❄️ Комната 1 • Снежный двор</div>
+          <h2 class="card-title">Олени и фонарик патруля</h2>
+          <p class="card-subtitle">Путь к дверям преграждают спящий сторожевой олень и патрульный снеговик с фонариком.</p>
+
+          <div class="heist-scene">
+            <div class="guard-card">
+              <div class="char-emoji">🦌💤</div>
+              <div class="char-name">Олень-страж</div>
+            </div>
+            <div class="guard-card">
+              <div class="char-emoji">⛄🔦</div>
+              <div class="char-name">Снеговик-патруль</div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-choice" id="snowDriftBtn">⛄ Притвориться сугробом</button>
+            <button type="button" class="btn btn-choice" id="carrotBtn">🥕 Подкупить оленя морковкой</button>
+            <button type="button" class="btn btn-gold" id="stealthGameBtn">🎯 Мини-игра на реакцию (Шкала стелса)</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('snowDriftBtn').addEventListener('click', () => {
+        state.heistR1Method = 'Притвориться сугробом';
+        state.heistR1Loot = 'Тайник двора: Набор Lego «Зимний экспресс»';
+        showElfPopup('Ххаха, сугроб с ресницами! Снеговик прошёл мимо, а ты открыл тайник 💋✨', {
+          buttonText: 'К тайнику 🎁',
+          onClose: () => { state.screen = 'r6_room1_loot'; render(); }
+        });
+      });
+
+      document.getElementById('carrotBtn').addEventListener('click', () => {
+        state.heistR1Method = 'Подкупить оленя морковкой';
+        state.heistR1Loot = 'Тайник двора: Авто-аксессуар (магнитный держатель + автопарфюм)';
+        showElfPopup('Олень хрустит морковкой и шепчет: «Проходи, красавчик!» Красиво сработано 😉💋', {
+          buttonText: 'К тайнику 🎁',
+          onClose: () => { state.screen = 'r6_room1_loot'; render(); }
+        });
+      });
+
+      document.getElementById('stealthGameBtn').addEventListener('click', () => {
+        state.screen = 'r6_room1_stealth';
+        render();
+      });
+    }
+
+    function renderRound6Room1Stealth() {
+      setProgress('Раунд 6 • Стелс-реакция', 83);
+      let pos = 0;
+      let dir = 1;
+      let stopped = false;
+
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">🎯 Реакция • Стелс</div>
+          <h2 class="card-title">Поймай зелёную зону!</h2>
+          <p class="card-subtitle">Нажми <b>«Стоп!»</b>, когда курсор окажется в зелёной зоне.</p>
+
+          <div class="stealth-meter-wrap">
+            <div class="stealth-zone"></div>
+            <div class="stealth-cursor" id="stealthCursor"></div>
+          </div>
+
+          <button type="button" class="btn btn-gold" id="stopStealthBtn">Стоп! 🛑</button>
+        </section>
+      `;
+
+      const cursor = document.getElementById('stealthCursor');
+      const rafIdHolder = { id: 0 };
+
+      function animateMeter() {
+        if (stopped) return;
+        pos += dir * 2.2;
+        if (pos >= 94) { pos = 94; dir = -1; }
+        if (pos <= 0) { pos = 0; dir = 1; }
+        cursor.style.left = `${pos}%`;
+        rafIdHolder.id = requestAnimationFrame(animateMeter);
+      }
+      rafIdHolder.id = requestAnimationFrame(animateMeter);
+
+      document.getElementById('stopStealthBtn').addEventListener('click', () => {
+        if (stopped) return;
+        stopped = true;
+        cancelAnimationFrame(rafIdHolder.id);
+        const center = pos + 4;
+        if (center >= 36 && center <= 64) {
+          state.heistR1Method = 'Стелс-реакция (зелёная зона)';
+          state.heistR1Loot = 'Тайник двора: Набор Lego «Зимний экспресс»';
+          showElfPopup('Идеальный стелс, пусечка! Ни единого шороха — держи поцелуйчик 💋 и тайник!', {
+            buttonText: 'К тайнику 🎁',
+            onClose: () => { state.screen = 'r6_room1_loot'; render(); }
+          });
+        } else {
+          showElfPopup('Фонарик мигнул! Попробуй ещё раз поймать зелёную зону, хитрюга 😉', {
+            buttonText: 'Ещё раз 🎯',
+            onClose: render
+          });
+        }
+      });
+    }
+
+    function renderRound6Room1Loot() {
+      setProgress('Раунд 6 • Тайник двора', 84);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🎁 Тайник Снежного двора</div>
+          <div class="chest-box">
+            <div class="chest-icon">🧰</div>
+            <div class="loot-tag">Добыча Комнаты 1</div>
+            <div class="loot-title">${escapeHtml(state.heistR1Loot)}</div>
+            <p class="card-subtitle" style="margin:8px 0 0;">Положишь в багаж?</p>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn-emerald" id="r6Take1">В багаж! ✅</button>
+            <button type="button" class="btn btn-danger" id="r6Drop1">Выкинуть ❌</button>
+          </div>
+        </section>
+      `;
+
+      const goRoom2 = () => {
+        state.heistReport.push(`Комната 1 (${state.heistR1Method}): ${state.heistR1Loot}`);
+        state.screen = 'r6_room2';
+        render();
+      };
+
+      document.getElementById('r6Take1').addEventListener('click', () => {
+        addToBag(state.heistR1Loot);
+        goRoom2();
+      });
+      document.getElementById('r6Drop1').addEventListener('click', () => {
+        addToDropped(state.heistR1Loot);
+        showElfPopup(getElfPhrase('trash'), { buttonText: 'В цех ➡️', onClose: goRoom2 });
+      });
+    }
+
+    function renderRound6Room2() {
+      const riddle = HEIST_R2_RIDDLES[state.heistR2Idx];
+      const pct = Math.round(85 + state.heistR2Idx);
+      setProgress(`Раунд 6 • Цех (${state.heistR2Idx + 1}/3)`, pct);
+
+      if (state.heistR2Phase === 'q') {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">⚙️ Комната 2 • Сортировочный цех</div>
+            <h2 class="card-title">Кодовый замок • Загадка ${state.heistR2Idx + 1}</h2>
+            <div class="conveyor-strip">🎁 ➡️ 🎀 ➡️ 📦 ➡️ 🔐 ➡️ 🎁</div>
+            <div class="riddle-box">${escapeHtml(riddle.q)}</div>
+            <div class="stack" id="heistR2Opts">
+              ${riddle.options.map(opt => `
+                <button type="button" class="btn btn-choice" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        document.querySelectorAll('#heistR2Opts .btn-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.opt === riddle.answer) {
+              showElfPopup('Умничка моя, чистая имба! Лови поцелуйчик 💋 и открывай сундук!', {
+                buttonText: 'Открыть сундук 🎁',
+                onClose: () => {
+                  state.heistR2Phase = 'loot';
+                  render();
+                }
+              });
+            } else {
+              showElfPopup(getElfPhrase('wrong'), { buttonText: 'Попробую ещё 🔐' });
+            }
+          });
+        });
+      } else {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🔓 Замок взломан!</div>
+            <div class="chest-box">
+              <div class="chest-icon">📦</div>
+              <div class="loot-tag">Лут Сортировочного цеха</div>
+              <div class="loot-title">${escapeHtml(riddle.loot)}</div>
+              <p class="card-subtitle" style="margin:8px 0 0;">Заберёшь в багаж?</p>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-emerald" id="r6Take2">В багаж! ✅</button>
+              <button type="button" class="btn btn-danger" id="r6Drop2">Выкинуть ❌</button>
+            </div>
+          </section>
+        `;
+
+        const nextR2 = () => {
+          state.heistReport.push(`Комната 2 (загадка ${state.heistR2Idx + 1}): ${riddle.loot}`);
+          if (state.heistR2Idx + 1 < HEIST_R2_RIDDLES.length) {
+            state.heistR2Idx += 1;
+            state.heistR2Phase = 'q';
+          } else {
+            state.screen = 'r6_room3';
+            showElfPopup('Цех зачищен! Впереди Главное хранилище — выбери 2 сейфа из 3 и забирай супер-лут 💎💋', { buttonText: 'К сейфам 🔐' });
+          }
+          render();
+        };
+
+        document.getElementById('r6Take2').addEventListener('click', () => {
+          addToBag(riddle.loot);
+          nextR2();
+        });
+        document.getElementById('r6Drop2').addEventListener('click', () => {
+          addToDropped(riddle.loot);
+          showElfPopup(getElfPhrase('trash'), { buttonText: 'Дальше ➡️', onClose: nextR2 });
+        });
+      }
+    }
+
+    function renderRound6Room3() {
+      const openedCount = state.heistVaultsOpened.length;
+      setProgress(`Раунд 6 • Хранилище (${openedCount}/2 сейфов)`, 88 + openedCount);
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">💎 Комната 3 • Главное хранилище</div>
+          <h2 class="card-title">Взломай 2 сейфа из 3</h2>
+          <p class="card-subtitle">Подбери правильный инструмент для каждого сейфа. Открыто: <b>${openedCount}/2</b>.</p>
+
+          <div class="vault-grid">
+            ${HEIST_VAULTS.map(v => {
+              const isOpened = state.heistVaultsOpened.includes(v.id);
+              const disabled = isOpened || openedCount >= 2;
+              return `
+                <div class="vault-card ${v.cls} ${isOpened ? 'opened' : ''}">
+                  <div style="font-weight:800;font-size:15px;color:var(--gold-bright);">${v.title} ${isOpened ? '🔓' : '🔒'}</div>
+                  <div style="font-size:12.5px;color:#d6e4e0;margin-top:4px;">${v.desc}</div>
+                  ${isOpened ? `<div style="font-size:12px;color:#6ee7b7;margin-top:8px;font-weight:700;">Вскрыт: ${escapeHtml(v.loot)}</div>` : `
+                    <div class="tool-row">
+                      <button type="button" class="tool-btn" data-vault="${v.id}" data-tool="laser" ${disabled ? 'disabled' : ''}>⚡ Лазер</button>
+                      <button type="button" class="tool-btn" data-vault="${v.id}" data-tool="pick" ${disabled ? 'disabled' : ''}>🗝️ Отмычка</button>
+                      <button type="button" class="tool-btn" data-vault="${v.id}" data-tool="kiss" ${disabled ? 'disabled' : ''}>💋 Поцелуй</button>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${openedCount >= 2 ? `
+            <div class="stack">
+              <button type="button" class="btn btn-gold" id="toAlchemyBtn">К Раунду 7: Симулятор алхимика 🧪✨</button>
+            </div>
+          ` : ''}
+        </section>
+      `;
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const vault = HEIST_VAULTS.find(x => x.id === btn.dataset.vault);
+          if (!vault || state.heistVaultsOpened.includes(vault.id) || state.heistVaultsOpened.length >= 2) return;
+
+          if (btn.dataset.tool !== vault.correctTool) {
+            showElfPopup('Инструмент не подошёл — искры летят! Попробуй другой инструмент для этого сейфа 😉', { buttonText: 'Сменил инструмент 🔧' });
+            return;
+          }
+
+          state.heistVaultsOpened.push(vault.id);
+          addToBag(vault.loot);
+          state.heistReport.push(`Хранилище (${vault.title}): ${vault.loot}`);
+          showElfPopup(`Сейф вскрыт! Супер-лут уже в багаже Никиты: ${vault.loot} 💋✨`, {
+            buttonText: 'Ура! 💎',
+            onClose: render
+          });
+        });
+      });
+
+      const finishBtn = document.getElementById('toAlchemyBtn');
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          state.screen = 'r7_alchemy';
+          render();
+          showElfPopup('Добро пожаловать в мою тайную лабораторию! Я сегодня строгий, но очень влюблённый дегустатор — свари до 3 новогодних зелий 💋🧪', { buttonText: 'К котлу! ✨' });
+        });
+      }
+    }
+
+    /* ===== РАУНД 7: СИМУЛЯТОР НОВОГОДНЕГО АЛХИМИКА ===== */
+    function computeAlchemyLoot(selectedIds) {
+      const hasSpeed = selectedIds.includes('speed');
+      const hasDopamine = selectedIds.includes('dopamine');
+      const hasSecret = selectedIds.includes('secret18');
+      const hasLuxury = selectedIds.includes('luxury');
+
+      if (hasSecret && hasLuxury) {
+        return 'Алхимический эликсир «Роскошная ночь 18+»: люксовый парфюм + романтический вечер с массажем и поцелуйчиками 💋🔥';
+      }
+      if (hasSpeed && hasDopamine) {
+        return 'Алхимический эликсир «Форсаж и сборка»: коллекционный конструктор Lego-тачка + авто-аксессуар 🏎🧩';
+      }
+      if (hasSpeed) {
+        return 'Алхимический подарок для машины: автопарфюм, уход или сертификат на полный бак бензина 🏎⛽';
+      }
+      if (hasDopamine) {
+        return 'Алхимический подарок для дофаминового вечера: крутой конструктор Lego 🧩✨';
+      }
+      if (hasSecret) {
+        return 'Алхимический сюрприз 18+: пикантный романтический вечер и исполнение тайного желания 🔥💋';
+      }
+      if (hasLuxury) {
+        return 'Алхимический эликсир стиля: топовый мужской парфюм или кожаный аксессуар 💎';
+      }
+      return 'Алхимический уютный набор: вкусняшки, мандарины и кино-вечер вдвоём 🍊🍫🎬';
+    }
+
+    function renderRound7Alchemy() {
+      setProgress(`Раунд 7 • Алхимик (зелий: ${state.alchemyBrewedCount}/${state.alchemyMaxBrews})`, 94);
+
+      if (state.alchemyCurrentLoot) {
+        root.innerHTML = `
+          <section class="dnd-card">
+            <div class="stage-pill">🧪 Зелье #${state.alchemyBrewedCount} сварено!</div>
+            <div class="chest-box">
+              <div class="chest-icon">✨🧪✨</div>
+              <div class="loot-tag">Результат алхимии</div>
+              <div class="loot-title">${escapeHtml(state.alchemyCurrentLoot)}</div>
+              <p class="card-subtitle" style="margin:8px 0 0;">Положишь этот лут в багаж или выльешь в утиль?</p>
+            </div>
+            <div class="row-2">
+              <button type="button" class="btn btn-emerald" id="alchKeepBtn">В багаж! ✅</button>
+              <button type="button" class="btn btn-danger" id="alchDropBtn">Вылить в утиль ❌</button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('alchKeepBtn').addEventListener('click', () => {
+          addToBag(state.alchemyCurrentLoot);
+          state.alchemyReport.push(`Зелье #${state.alchemyBrewedCount}: ${state.alchemyCurrentLoot} (в багаж)`);
+          state.alchemyCurrentLoot = null;
+          state.alchemySelected = [];
+          render();
+        });
+        document.getElementById('alchDropBtn').addEventListener('click', () => {
+          addToDropped(state.alchemyCurrentLoot);
+          state.alchemyReport.push(`Зелье #${state.alchemyBrewedCount}: ${state.alchemyCurrentLoot} (в утиль)`);
+          state.alchemyCurrentLoot = null;
+          state.alchemySelected = [];
+          showElfPopup(getElfPhrase('trash'), { buttonText: 'К котлу 🧪', onClose: render });
+        });
+        return;
+      }
+
+      const slotEls = [0, 1, 2].map(idx => {
+        const id = state.alchemySelected[idx];
+        const ing = ALCHEMY_INGREDIENTS.find(x => x.id === id);
+        return ing
+          ? `<div class="cauldron-slot filled" title="${escapeHtml(ing.name)}">${ing.icon}</div>`
+          : `<div class="cauldron-slot">＋</div>`;
+      }).join('');
+
+      const canBrew = state.alchemySelected.length === 3 && state.alchemyBrewedCount < state.alchemyMaxBrews && !state.alchemyBrewing;
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🧪 Раунд 7 • Новогодний алхимик</div>
+          <h2 class="card-title">Симулятор зельеварения</h2>
+          <p class="card-subtitle">Выбери <b>3 колбы</b> и нажми <b>«СВАРИТЬ ЗЕЛЬЕ!»</b>. Редкие колбы открываются через мини-испытания. Сварено: <b>${state.alchemyBrewedCount}/${state.alchemyMaxBrews}</b>.</p>
+
+          <div class="alchemy-stage">
+            <div class="cauldron-wrap ${state.alchemyBrewing ? 'brewing' : ''}" id="cauldronWrap">
+              <div class="cauldron-glow"></div>
+              <div class="bubble"></div>
+              <div class="bubble"></div>
+              <div class="bubble"></div>
+              <div class="bubble"></div>
+              <div class="cauldron-body">
+                <div class="cauldron-rim"></div>
+              </div>
+            </div>
+            <div class="cauldron-slots">${slotEls}</div>
+          </div>
+
+          <div class="flask-grid" id="flaskGrid">
+            ${ALCHEMY_INGREDIENTS.map(ing => {
+              const isUnlocked = state.alchemyUnlocked.has(ing.id);
+              const isSelected = state.alchemySelected.includes(ing.id);
+              return `
+                <button type="button" class="flask-card ${isUnlocked ? '' : 'locked'} ${isSelected ? 'selected' : ''}" data-ing="${ing.id}">
+                  <span class="flask-icon">${isUnlocked ? ing.icon : '🔒'}</span>
+                  <span>${escapeHtml(ing.name)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="brewBtn" ${canBrew ? '' : 'disabled'}>
+              ${state.alchemyBrewing ? 'Котёл бурлит... ✨🫧' : state.alchemyBrewedCount >= state.alchemyMaxBrews ? 'Лимит зелий достигнут (3/3)' : 'СВАРИТЬ ЗЕЛЬЕ! ✨'}
+            </button>
+
+            ${state.alchemyBrewedCount >= 2 ? `
+              <button type="button" class="btn btn-emerald" id="toFinalFromR7">Завершить и запечатать багаж 🏆</button>
+            ` : ''}
+          </div>
+        </section>
+      `;
+
+      document.querySelectorAll('#flaskGrid .flask-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.alchemyBrewing) return;
+          const ing = ALCHEMY_INGREDIENTS.find(x => x.id === btn.dataset.ing);
+          if (!ing) return;
+
+          if (!state.alchemyUnlocked.has(ing.id)) {
+            if (ing.unlockType === 'memory') {
+              state.screen = 'r7_memory';
+              render();
+            } else if (ing.unlockType === 'catch') {
+              state.screen = 'r7_catch';
+              render();
+            } else {
+              state.alchemyActiveQuiz = ing.unlockType;
+              state.screen = 'r7_quiz';
+              render();
+            }
+            return;
+          }
+
+          if (state.alchemySelected.includes(ing.id)) {
+            state.alchemySelected = state.alchemySelected.filter(id => id !== ing.id);
+            render();
+            return;
+          }
+
+          if (state.alchemySelected.length >= 3) {
+            showElfPopup('В котле уже 3 ингредиента! Нажми «СВАРИТЬ ЗЕЛЬЕ!» или убери одну колбу 😉', { buttonText: 'Понял 😄' });
+            return;
+          }
+
+          state.alchemySelected.push(ing.id);
+          render();
+        });
+      });
+
+      const brewBtn = document.getElementById('brewBtn');
+      if (brewBtn) {
+        brewBtn.addEventListener('click', () => {
+          if (!canBrew) return;
+          state.alchemyBrewing = true;
+          const wrap = document.getElementById('cauldronWrap');
+          if (wrap) wrap.classList.add('brewing');
+          brewBtn.disabled = true;
+          brewBtn.textContent = 'Котёл бурлит... ✨🫧';
+
+          setTimeout(() => {
+            state.alchemyBrewing = false;
+            state.alchemyBrewedCount += 1;
+            state.alchemyCurrentLoot = computeAlchemyLoot(state.alchemySelected);
+            showElfPopup('Ох, какой сладкий мальчик, просто гений алхимии! Лови 💋✨ и смотри, что сварилось!', {
+              buttonText: 'Открыть зелье 🧪',
+              onClose: render
+            });
+          }, 1200);
+        });
+      }
+
+      const finalBtn = document.getElementById('toFinalFromR7');
+      if (finalBtn) {
+        finalBtn.addEventListener('click', () => {
+          state.screen = 'final';
+          render();
+        });
+      }
+    }
+
+    /* МИНИ-ИГРА ДЛЯ КОЛБЫ 1: НАЙДИ ПАРУ */
+    function renderRound7Memory() {
+      setProgress('Раунд 7 • Найди пару', 95);
+      const emojis = ['🎄', '🎁', '⭐', '💋'];
+      const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5).map((e, i) => ({ id: i, e, matched: false }));
+      let flipped = [];
+      let lock = false;
+
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">🏎 Колба: Эликсир скорости</div>
+          <h2 class="card-title">Найди все пары!</h2>
+          <p class="card-subtitle">Открой 4 пары новогодних карточек, чтобы снять замок с колбы.</p>
+          <div class="memory-grid" id="memoryGrid">
+            ${deck.map(c => `<button type="button" class="memory-tile" data-id="${c.id}">❓</button>`).join('')}
+          </div>
+          <button type="button" class="btn btn-ghost" id="backMemoryBtn">Назад в лабораторию</button>
+        </section>
+      `;
+
+      document.querySelectorAll('#memoryGrid .memory-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (lock) return;
+          const card = deck[Number(btn.dataset.id)];
+          if (card.matched || flipped.includes(card)) return;
+
+          btn.textContent = card.e;
+          btn.classList.add('flipped');
+          flipped.push(card);
+
+          if (flipped.length === 2) {
+            lock = true;
+            const [a, b] = flipped;
+            if (a.e === b.e) {
+              a.matched = true;
+              b.matched = true;
+              document.querySelector(`[data-id="${a.id}"]`).classList.add('matched');
+              document.querySelector(`[data-id="${b.id}"]`).classList.add('matched');
+              flipped = [];
+              lock = false;
+
+              if (deck.every(c => c.matched)) {
+                state.alchemyUnlocked.add('speed');
+                showElfPopup('Ох, какой сладкий мальчик, просто гений алхимии! Лови 💋 — «Эликсир скорости» открыт!', {
+                  buttonText: 'К котлу 🧪',
+                  onClose: () => { state.screen = 'r7_alchemy'; render(); }
+                });
+              }
+            } else {
+              setTimeout(() => {
+                const ba = document.querySelector(`[data-id="${a.id}"]`);
+                const bb = document.querySelector(`[data-id="${b.id}"]`);
+                if (ba) { ba.textContent = '❓'; ba.classList.remove('flipped'); }
+                if (bb) { bb.textContent = '❓'; bb.classList.remove('flipped'); }
+                flipped = [];
+                lock = false;
+              }, 550);
+            }
+          }
+        });
+      });
+
+      document.getElementById('backMemoryBtn').addEventListener('click', () => {
+        state.screen = 'r7_alchemy';
+        render();
+      });
+    }
+
+    /* МИНИ-ИГРА ДЛЯ КОЛБЫ 2: ПОЙМАТЬ 10 ПАДАЮЩИХ СНЕЖИНОК/СЕРДЕЧЕК ЗА 8 СЕК */
+    function renderRound7Catch() {
+      setProgress('Раунд 7 • Ловля искр', 96);
+      let caught = 0;
+      let timeLeft = 8.0;
+      let timerId = null;
+      let finished = false;
+
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">💎 Колба: Тяжелый люкс</div>
+          <h2 class="card-title">Поймай 10 снежинок и сердечек!</h2>
+          <p class="card-subtitle">У тебя 8 секунд — тапай по ним, чтобы открыть редкую колбу.</p>
+
+          <div class="claw-hud">
+            <span class="claw-tokens">❄️❤️ Поймано: <b id="catchCount">0</b>/10</span>
+            <span style="color:var(--cyber-cyan);">⏱ <b id="catchTime">8.0</b> с</span>
+          </div>
+
+          <div class="catch-arena" id="catchArena">
+            <button type="button" class="falling-target" id="catchTarget" style="left:50%;top:22%;">❄️</button>
+          </div>
+
+          <button type="button" class="btn btn-ghost" id="backCatchBtn">Назад в лабораторию</button>
+        </section>
+      `;
+
+      const countEl = document.getElementById('catchCount');
+      const timeEl = document.getElementById('catchTime');
+      const target = document.getElementById('catchTarget');
+
+      function moveTarget() {
+        target.textContent = Math.random() < 0.5 ? '❄️' : '❤️';
+        target.style.left = `${14 + Math.random() * 72}%`;
+        target.style.top = `${18 + Math.random() * 64}%`;
+      }
+
+      function finish(won) {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+        if (won) {
+          state.alchemyUnlocked.add('luxury');
+          showElfPopup('Ох, какой сладкий мальчик, просто гений алхимии! Лови 💋 — «Тяжелый люкс» открыт!', {
+            buttonText: 'К котлу 🧪',
+            onClose: () => { state.screen = 'r7_alchemy'; render(); }
+          });
+        } else {
+          showElfPopup('Чуть-чуть не успел! Попробуй ещё раз — я верю в твои ручки 😉', {
+            buttonText: 'Ещё раз ❄️',
+            onClose: render
+          });
+        }
+      }
+
+      target.addEventListener('click', () => {
+        if (finished) return;
+        if (!timerId) {
+          timerId = setInterval(() => {
+            timeLeft = Math.max(0, timeLeft - 0.1);
+            timeEl.textContent = timeLeft.toFixed(1);
+            if (timeLeft <= 0) finish(false);
+          }, 100);
+        }
+        caught += 1;
+        countEl.textContent = caught;
+        if (caught >= 10) finish(true);
+        else moveTarget();
+      });
+
+      document.getElementById('backCatchBtn').addEventListener('click', () => {
+        finished = true;
+        clearInterval(timerId);
+        state.screen = 'r7_alchemy';
+        render();
+      });
+    }
+
+    /* МИНИ-ИСПЫТАНИЯ ДЛЯ КОЛБ 3 И 4: ВОПРОСЫ С ПОДКОЛОМ */
+    function renderRound7Quiz() {
+      const qKey = state.alchemyActiveQuiz || 'quiz1';
+      const quiz = ALCHEMY_QUIZZES[qKey];
+      const unlockId = qKey === 'quiz1' ? 'secret18' : 'dopamine';
+      setProgress('Раунд 7 • Вопрос Эльфа', 97);
+
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">${escapeHtml(quiz.title)}</div>
+          <h2 class="card-title">Ответь Главномy Эльфу</h2>
+          <div class="riddle-box">${escapeHtml(quiz.q)}</div>
+          <div class="stack" id="alchQuizOpts">
+            ${quiz.options.map(opt => `
+              <button type="button" class="btn btn-choice" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-ghost" style="margin-top:12px;" id="backQuizBtn">Назад в лабораторию</button>
+        </section>
+      `;
+
+      document.querySelectorAll('#alchQuizOpts .btn-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.opt === quiz.answer) {
+            state.alchemyUnlocked.add(unlockId);
+            showElfPopup('Ох, какой сладкий мальчик, просто гений алхимии! Лови 💋 — редкая колба разблокирована!', {
+              buttonText: 'К котлу 🧪',
+              onClose: () => { state.screen = 'r7_alchemy'; render(); }
+            });
+          } else {
+            showElfPopup(getElfPhrase('wrong'), { buttonText: 'Попробую ещё 😄' });
+          }
+        });
+      });
+
+      document.getElementById('backQuizBtn').addEventListener('click', () => {
+        state.screen = 'r7_alchemy';
+        render();
+      });
+    }
+
+    /* ФИНАЛ: ИТОГИ БАГАЖА + ОТПРАВКА */
+    function renderFinal() {
+      setProgress('Финал • Запечатываем багаж', 99);
+      root.innerHTML = `
+        <section class="dnd-card">
+          <div class="stage-pill">🏁 Финал квеста</div>
+          <h2 class="card-title">Итоги Багажа Никиты</h2>
+          <p class="card-subtitle">В твоём багаже сейчас <b>${state.bag.length} шт.</b></p>
+
+          ${state.bag.length ? `
+            <ul class="loot-list" style="margin-bottom:14px;">
+              ${state.bag.map(item => `<li>✅ ${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          ` : `<p class="card-subtitle">Ты вообще всё выкинул за борт, емае! 😂</p>`}
+
+          <label for="secretWish" style="display:block;font-size:13px;font-weight:600;color:var(--gold-bright);margin-bottom:8px;">
+            Тайное желание или артикул подарка: если в багаже чего-то не хватает — впиши сюда конкретный артикул (WB/Ozon), бренд, цвет или название набора Lego. А если всё идеально — просто напиши своё тайное желание, кто-то обязуется его исполнить 💋
+          </label>
+          <textarea id="secretWish" class="textarea-field" placeholder="Например: хочу конкретный набор Lego / артикул / или тайное желание...">${escapeHtml(state.secretWish)}</textarea>
+
+          <div class="stack">
+            <button type="button" class="btn btn-gold" id="sendReportBtn">Запечатать багаж и отправить на Северный полюс 🚀</button>
+          </div>
+          <div class="small-note" id="sendStatus"></div>
+        </section>
+      `;
+
+      document.getElementById('sendReportBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('sendReportBtn');
+        const status = document.getElementById('sendStatus');
+        state.secretWish = document.getElementById('secretWish').value.trim();
+
+        btn.disabled = true;
+        btn.textContent = 'Отправляем оленями на Северный полюс... 🦌';
+        status.textContent = '';
+
+        const payload = {
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: 'Раунд 2: D&D Лутинг-квест Никиты завершён',
+          from_name: 'Главный Эльф Северного Полюса',
+          message: [
+            '1. ЧТО ПОЛОЖИЛ В БАГАЖ (ДА):',
+            state.bag.length ? state.bag.map((x, i) => `   ${i + 1}) ${x}`).join('\n') : '   (ничего не выбрано)',
+            '',
+            '2. ЧТО ВЫКИНУЛ ЗА БОРТ (НЕТ):',
+            state.dropped.length ? state.dropped.map((x, i) => `   ${i + 1}) ${x}`).join('\n') : '   (ничего не выкинуто)',
+            '',
+            '3. ОТВЕТЫ НА «СТРЁМ / НОРМ»:',
+            state.stremNorm.map((x, i) => `   ${i + 1}) ${x.q} — ${x.verdict}`).join('\n'),
+            '',
+            `Ответ про цвет машины: ${state.carColorAnswer || '—'}`,
+            '',
+            '4. РАУНД 6 — ОГРАБЛЕНИЕ РЕЗИДЕНЦИИ:',
+            state.heistReport.length ? state.heistReport.map((x, i) => `   ${i + 1}) ${x}`).join('\n') : '   (не пройдено)',
+            '',
+            '5. РАУНД 7 — АЛХИМИЯ:',
+            state.alchemyReport.length ? state.alchemyReport.map((x, i) => `   ${i + 1}) ${x}`).join('\n') : '   (не пройдено)',
+            '',
+            '6. ТАЙНОЕ ЖЕЛАНИЕ / АРТИКУЛ ПОДАРКА:',
+            state.secretWish || '(пусто)'
+          ].join('\n')
+        };
+
+        try {
+          const res = await fetch(WEB3FORMS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (!res.ok || !data.success) {
+            status.textContent = `Ошибка отправки: ${data.message || res.status}`;
+            btn.disabled = false;
+            btn.textContent = 'Повторить отправку 🚀';
+            return;
+          }
+        } catch (err) {
+          status.textContent = `Ошибка сети или блокировщик: ${err.message}`;
+          btn.disabled = false;
+          btn.textContent = 'Повторить отправку 🚀';
+          return;
+        }
+
+        state.screen = 'victory';
+        render();
+      });
+    }
+
+    function renderVictory() {
+      setProgress('Квест пройден!', 100);
+      root.innerHTML = `
+        <section class="dnd-card" style="text-align:center;">
+          <div class="stage-pill">🏆🎄 Победа</div>
+          <h1 class="card-title">БАГАЖ УКОМПЛЕКТОВАН! КВЕСТ ПРОЙДЕН 🏆🎄</h1>
+          <p class="card-subtitle">
+            Фуууузх, Никита, вот такие дела, собачка — ты прошёл все испытания! Твой список лута уже улетел главному помощнику Деда Мороза. А тыыы Готовься…
+          </p>
+
+          <div class="radiogram">
+            💌 <b>Секретная радиограмма от Главного Эльфа:</b><br><br>
+            один эльф через другого эльфа просил передать, что его солнышко его очень-очень сильно любит и очень крепко обнимет и много много раз целует ❤️✨💋
+          </div>
+
+          <div class="stack" style="margin-top:16px;">
+            <button type="button" class="btn btn-ghost" id="viewFinalBagBtn">Посмотреть свой багаж (${state.bag.length} шт.) 🎒</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('viewFinalBagBtn').addEventListener('click', () => {
+        document.getElementById('openBagBtn').click();
+      });
+    }
+
+    /*************************************************************
+     * СНЕЖИНКИ + МЕРЦАЮЩИЕ СЕРДЕЧКИ И ПОЦЕЛУЙЧИКИ (CANVAS)
+     *************************************************************/
+    (function initFestiveParticles() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      const flakes = Array.from({ length: 56 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.9 + 0.35,
+        drift: Math.random() * 0.5 - 0.25,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+
+      const romanticGlyphs = ['❤️', '✨', '💋'];
+      const glyphs = Array.from({ length: 18 }, (_, i) => ({
+        glyph: romanticGlyphs[i % romanticGlyphs.length],
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 10 + 12,
+        speed: Math.random() * 0.45 + 0.22,
+        swayAmp: Math.random() * 18 + 8,
+        swaySpeed: Math.random() * 0.015 + 0.008,
+        phase: Math.random() * Math.PI * 2,
+        twinklePhase: Math.random() * Math.PI * 2
+      }));
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 252, 240, ${f.alpha})`;
+          ctx.fill();
+
+          f.y += f.speed;
+          f.x += f.drift;
+          if (f.y > height + 4) {
+            f.y = -4;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 4) f.x = -4;
+          if (f.x < -4) f.x = width + 4;
+        }
+
+        for (const g of glyphs) {
+          g.phase += g.swaySpeed;
+          g.twinklePhase += 0.032;
+          g.y -= g.speed;
+          const drawX = g.x + Math.sin(g.phase) * g.swayAmp;
+          const alpha = 0.22 + 0.35 * (0.5 + 0.5 * Math.sin(g.twinklePhase));
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `${g.size}px "Montserrat", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(g.glyph, drawX, g.y);
+          ctx.restore();
+
+          if (g.y < -28) {
+            g.y = height + 24;
+            g.x = Math.random() * width;
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // Старт игры
+    render();
+  </script>
+</body>
+</html>
